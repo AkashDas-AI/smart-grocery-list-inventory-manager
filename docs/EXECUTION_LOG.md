@@ -314,3 +314,42 @@
   - Await project owner review of Phase 2 Task 3 before proceeding to **Phase 2 – Task 4**.
 - **Next Recommended Implementation Step:**
   - Proceed to **Phase 2 – Task 4** (Grocery Catalogue and Inventory Interfaces) when authorized by Akash Das.
+
+---
+
+## 2026-12-08 — Phase 2 Task 4: Grocery Catalogue and Inventory Interfaces
+
+- **Active Development Phase:** Phase 2 – Frontend Creation (Task 4 — IN PROGRESS)
+- **Task Performed:**
+  - Implemented the **Grocery Catalogue** feature (`client/src/features/grocery/data/groceryDemoData.js`, `ProductCatalogueList.jsx`, `ProductFormModal.jsx`, `GroceryCataloguePage.jsx`) with reusable product metadata (`name`, `genericName`, `category`, `tags`, `unit`, `averageShelfLifeDays`, `barcode`), local search/category filtering, clear filters, empty state, and presentation-only Add Product validation modal.
+  - Implemented the **Inventory** feature (`client/src/features/inventory/data/inventoryDemoData.js`, `InventorySummaryStrip.jsx`, `InventoryList.jsx`, `InventoryPage.jsx`) with user-specific stock records referencing `productId` and `userId`, search, storage-location filter, category filter, clear filters, empty state, and distinct badges for Normal Stock, Low Stock, Expiring Soon, and Expired.
+  - Updated `docs/SYSTEM_ARCHITECTURE.md`; kept `docs/PROJECT_ROADMAP.md` at `Phase 2` `IN PROGRESS`.
+- **Files Created:**
+  - `client/src/features/grocery/data/groceryDemoData.js`
+  - `client/src/features/grocery/components/ProductCatalogueList.jsx`, `ProductFormModal.jsx`, `index.js`
+  - `client/src/features/inventory/data/inventoryDemoData.js`
+  - `client/src/features/inventory/components/InventorySummaryStrip.jsx`, `InventoryList.jsx`, `index.js`
+- **Files Modified:**
+  - `client/src/pages/GroceryCataloguePage.jsx`
+  - `client/src/pages/InventoryPage.jsx`
+  - `docs/SYSTEM_ARCHITECTURE.md`
+  - `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None (backend `/api/health` regression-verified)
+- **Git Commits Created (Frontend):**
+  - `c5583d3` — `feat(grocery): build product catalogue interface`
+  - `4996dc0` — `feat(inventory): build inventory management interface`
+- **Tests Executed & Actual Results:**
+  - `npm run build` — **PASSED** (`vite v6.4.6`, `2070 modules transformed`, CSS `26.07 kB`, JS `736.58 kB`, built in `9.88s`).
+  - `npm run dev` + backend probe (`GET http://127.0.0.1:5000/api/health`) — **PASSED** (`200 OK` `{"success":true,"message":"Smart Grocery List API is running"}`).
+  - Live Chrome Browser Verification (`http://localhost:5173/grocery` and `/inventory`):
+    - `/grocery` Desktop (`1280×800`): 8 products rendered; search (`"Milk"`), category (`"Dairy"`), no-match empty state (`"No matching catalogue products"`), `"Clear Active Filters"`, and `"Add Product (Preview)"` modal validation & preview notice all passed.
+    - `/inventory` Desktop (`1280×800`): 4 summary cards (`7`, `4`, `3`, `3`), 7 stock records with all 4 status states, search (`"Oats"`), location (`"Fridge"`), category (`"Pantry"`), no-match empty state, and `"Clear Active Filters"` all passed.
+    - Tablet (`768×1024`) & Mobile (`375×812`): Zero horizontal overflow on both routes; `md+` table at `768px` and mobile card lists at `375px`.
+    - Console: 1 expected error from Phase 1 empty `reducer: {}` in `store.js`; 0 warnings.
+- **Issues Discovered:**
+  - Pre-existing Redux `combineReducers` empty-reducer console error in `client/src/store/store.js` remains until feature/auth slices are registered.
+- **Pending Tasks:**
+  - Await project owner review of Phase 2 Task 4 before proceeding to **Phase 2 – Task 5**.
+- **Next Recommended Implementation Step:**
+  - Proceed to **Phase 2 – Task 5** (Shopping-List and Alerts Interfaces) when authorized by Akash Das.

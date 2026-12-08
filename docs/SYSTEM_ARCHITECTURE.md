@@ -79,6 +79,12 @@ flowchart TD
 - **Dashboard Feature Structure (`client/src/features/dashboard/`):**
   - `data/dashboardDemoData.js`: Temporary, strictly illustrative static dataset (`DEMO_SUMMARY_METRICS`, `DEMO_CATEGORY_DISTRIBUTION`, `DEMO_EXPIRING_ITEMS`, `DEMO_LOW_STOCK_ITEMS`, `DEMO_RECENT_ACTIVITY`) separated from JSX for easy replacement with API data in Phase 9.
   - `components/`: `SummaryCards.jsx`, `CategoryOverviewChart.jsx` (Recharts `ResponsiveContainer` + `BarChart`), `ExpiringSoonCard.jsx`, `LowStockCard.jsx`, `RecentActivityCard.jsx`.
+- **Grocery Catalogue Feature Structure (`client/src/features/grocery/`):**
+  - `data/groceryDemoData.js`: Temporary reusable product catalogue dataset (`DEMO_GROCERY_PRODUCTS` with `name`, `genericName`, `category`, `tags`, `unit`, `averageShelfLifeDays`, `barcode`), strictly separate from user-specific inventory.
+  - `components/`: `ProductCatalogueList.jsx` (responsive `md+` table and mobile card list) and `ProductFormModal.jsx` (presentation-only validation preview using `Modal`).
+- **Inventory Feature Structure (`client/src/features/inventory/`):**
+  - `data/inventoryDemoData.js`: Temporary user-specific stock dataset (`DEMO_INVENTORY_ITEMS` referencing `productId` and `userId`, with `quantity`, `minimumStock`, `storageLocation`, `purchasePrice`, `expiryDate`).
+  - `components/`: `InventorySummaryStrip.jsx` and `InventoryList.jsx` (responsive `md+` table and mobile card list with distinct Normal Stock, Low Stock, Expiring Soon, and Expired badges).
 
 ---
 
