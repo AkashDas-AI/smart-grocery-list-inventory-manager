@@ -149,6 +149,11 @@ flowchart TD
   - Separate from `config/database.js`. `validateAuthConfig()` validates `JWT_SECRET` (minimum 16 characters, never logged or hardcoded) and `JWT_EXPIRES_IN` (defaults to `'1d'`). Exports `getAuthConfig()`, `signAccessToken(userId)`, and `verifyAccessToken(token)`.
 - **Authentication Middleware (`server/src/middleware/authMiddleware.js`):**
   - `createAuthMiddleware()` / `protect` extracts `Authorization: Bearer <token>`, verifies JWT signature/expiration, loads the user from MongoDB (excluding `password`), attaches `{ id, name, email }` to `req.user`, and forwards `401` `AppError` for missing/malformed/invalid/expired/orphaned tokens while preserving `500` for server/configuration errors.
+- **Authentication API Endpoints (`server/src/routes/authRoutes.js`, `controllers/authController.js`, Phase 5 – Task 2):**
+  - `POST /api/v1/auth/register`: Validates `{ name, email, password }` via `express-validator` (`registerValidator` + `validateRequest`), rejects duplicates with `409`, creates `User` (hashing once in `pre('save')`), and returns `201` `{ success: true, data: { user: { id, name, email }, token } }`.
+  - `POST /api/v1/auth/login`: Validates `{ email, password }` (`loginValidator` + `validateRequest`), loads `User` with `.select('+password')`, compares via `comparePassword()`, returns `401` `"Invalid email or password."` for both unknown email and wrong password (preventing user enumeration), or `200` `{ success: true, data: { user: { id, name, email }, token } }`.
+  - `GET /api/v1/auth/me`: Protected by `protect`; returns `200` `{ success: true, data: { user: req.user } }`.
+  - **Production Startup Guard:** `server.js` validates `getAuthConfig()` (`JWT_SECRET`) before binding the HTTP port in `production` mode.
 
 ---
 

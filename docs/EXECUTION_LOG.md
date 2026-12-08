@@ -879,3 +879,40 @@
   - Await review of Phase 5 Task 1 before proceeding to **Phase 5 – Task 2** (Registration, Login, and Auth Routes).
 - **Next Recommended Implementation Step:**
   - Proceed to **Phase 5 – Task 2** (Auth Controllers, Validation, and `/api/v1/auth` Endpoints) when authorized.
+
+---
+
+## 2026-12-09 — Phase 5 Task 2: Authentication API Implementation
+
+- **Active Development Phase:** Phase 5 – Authentication (Task 2 — IN PROGRESS)
+- **Task Performed:**
+  - Installed `express-validator` (`^7.3.2`) in `server/package.json` and configured a 48-byte cryptographically random `JWT_SECRET` + `JWT_EXPIRES_IN=1d` in local `.env` (kept ignored and untracked).
+  - Created `server/src/middleware/validateRequest.js` and `server/src/middleware/authValidators.js` (`registerValidator`, `loginValidator`), and updated `server/src/middleware/errorMiddleware.js` to attach `errors` arrays on validation failures.
+  - Created `server/src/controllers/authController.js` (`register`, `login`, `getCurrentUser`) and `server/src/routes/authRoutes.js` mounted at `/api/v1/auth` in `server/src/routes/v1/index.js`.
+  - Updated `server/src/server.js` so `production` startup enforces `getAuthConfig()` (`JWT_SECRET`) before accepting HTTP requests.
+  - Updated `docs/SYSTEM_ARCHITECTURE.md`, `docs/DATABASE_DESIGN.md`, `docs/TECHNOLOGY_STACK.md`, and `docs/PROJECT_ROADMAP.md` (`Phase 5` remains `IN PROGRESS`).
+- **Files Created:**
+  - `server/src/middleware/validateRequest.js`, `server/src/middleware/authValidators.js`
+  - `server/src/controllers/authController.js`
+  - `server/src/routes/authRoutes.js`
+- **Files Modified:**
+  - `server/package.json`, `server/package-lock.json`
+  - `server/src/middleware/errorMiddleware.js`, `server/src/routes/v1/index.js`, `server/src/server.js`
+  - `docs/SYSTEM_ARCHITECTURE.md`, `docs/DATABASE_DESIGN.md`, `docs/TECHNOLOGY_STACK.md`, `docs/PROJECT_ROADMAP.md`, `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:**
+  - Added `express-validator` (`^7.3.2`) to `server/package.json`.
+- **Database or API Changes:**
+  - Added `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, and `GET /api/v1/auth/me`.
+- **Git Commits Created (Backend):**
+  - `687d088` — `feat(auth): implement register, login, and current-user endpoints`
+- **Tests Executed & Actual Results (All 22 Scenarios Passed):**
+  - Live Atlas `POST /api/v1/auth/register` (temporary test user, cleaned up afterward): `201`, valid JWT (`sub === user.id`), no password returned, client `_id` ignored; duplicate email `409`; invalid email/missing/short password `400`.
+  - Live Atlas `POST /api/v1/auth/login`: valid `200` with JWT and no password; wrong password & unknown email both returned identical `401 Invalid email or password.`; missing fields `400`.
+  - Live Atlas `GET /api/v1/auth/me`: valid JWT `200` (`{ id, name, email }`); missing, malformed, invalid, expired, and nonexistent-user tokens all returned `401`.
+  - Integrated `npm run dev` regression: `FE: 200`, `HEALTH: 200`, `READY: 200`.
+  - Production startup (`NODE_ENV=production`): `200` on `/api/health` & `/api/ready`; isolated missing `JWT_SECRET` check aborted startup (`exit 1`).
+- **Issues Discovered:** None
+- **Pending Tasks:**
+  - Await review of Phase 5 Task 2 before proceeding to **Phase 5 – Task 3** (Frontend Authentication UI & Redux Integration).
+- **Next Recommended Implementation Step:**
+  - Proceed to **Phase 5 – Task 3** (Frontend Authentication Pages, Redux Auth Slice & Protected Routes) when authorized.

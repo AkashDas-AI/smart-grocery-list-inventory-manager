@@ -43,7 +43,7 @@ The application uses **MongoDB Atlas** with **Mongoose** as its ODM. The databas
   - `createdAt`: `Date` (auto-managed via `timestamps: true`)
   - `updatedAt`: `Date` (auto-managed via `timestamps: true`)
 - **Lifecycle & Methods:**
-  - `pre('save')`: Hashes `password` with `bcryptjs` (`genSalt(12)`) only when `this.isModified('password')`, preventing double hashing on unrelated field updates.
+  - `pre('save')`: Hashes `password` with `bcryptjs` (`genSalt(12)`) only when `this.isModified('password')`, preventing double hashing on unrelated field updates. Controllers (`authController.js`) pass plaintext password to `User.create()` so hashing occurs once in the model hook; `login` explicitly queries `.select('+password')` for `comparePassword()`.
   - `comparePassword(candidatePassword)`: Instance method using `bcrypt.compare`.
 - **Relationships & References:** Referenced by `inventories.userId`, `shoppinglists.userId`, `transactions.userId`, and `notifications.userId`.
 - **Indexes:** Unique index on `email`.
