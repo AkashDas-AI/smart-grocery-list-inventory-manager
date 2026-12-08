@@ -122,7 +122,7 @@ export function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'w-full max-w-lg rounded-xl border border-border-subtle bg-surface-card p-6 shadow-elevated focus:outline-none',
+          'max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border-subtle bg-surface-card p-6 shadow-elevated focus:outline-none',
           className
         )}
       >
