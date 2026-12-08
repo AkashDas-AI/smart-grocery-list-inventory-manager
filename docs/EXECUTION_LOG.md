@@ -434,3 +434,39 @@
   - Await project owner review of Phase 2 Task 6 before proceeding to **Phase 2 – Task 7** (Responsive Design and Frontend Validation).
 - **Next Recommended Implementation Step:**
   - Proceed to **Phase 2 – Task 7** (Responsive Design and Frontend Validation) when authorized by Akash Das.
+
+---
+
+## 2026-12-08 — Phase 2 Task 7: Responsive Design and Frontend Validation
+
+- **Active Development Phase:** Phase 2 – Frontend Creation (Task 7 — TESTED, awaiting formal closure review)
+- **Task Performed:**
+  - Audited all five main routes (`/dashboard`, `/grocery`, `/inventory`, `/shopping-lists`, `/alerts`), layout shell, `Modal`, `MobileDrawer`, Redux slices, and Axios configuration.
+  - Added `max-h-[90vh] overflow-y-auto` to `client/src/components/ui/Modal.jsx` so tall forms (e.g., `ProductFormModal` on `375×812` mobile) scroll cleanly inside the viewport without clipping footer actions.
+  - Implemented route-level code splitting in `client/src/App.jsx` using `React.lazy()` and `<Suspense fallback={<LoadingState label="Loading page..." />}>`, eliminating the Vite >500 kB chunk advisory by isolating `DashboardPage`/Recharts into its own async chunk.
+  - Updated `docs/FRONTEND_DESIGN_SYSTEM.md`, `docs/SYSTEM_ARCHITECTURE.md`, and `docs/PROJECT_ROADMAP.md` (`Phase 2` -> `TESTED`).
+- **Files Created:** None
+- **Files Modified:**
+  - `client/src/components/ui/Modal.jsx`
+  - `client/src/App.jsx`
+  - `docs/FRONTEND_DESIGN_SYSTEM.md`
+  - `docs/SYSTEM_ARCHITECTURE.md`
+  - `docs/PROJECT_ROADMAP.md`
+  - `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None (backend `/api/health` regression-verified)
+- **Git Commits Created (Frontend):**
+  - `dd552a4` — `fix(frontend): resolve responsive modal overflow and add route code splitting`
+- **Tests Executed & Actual Results:**
+  - `npm run build` — **PASSED** (`vite v6.4.6`, `2088 modules transformed`, built in `5.19s` with **0 large-chunk warnings**: `index.js` `314.90 kB`, `DashboardPage.js` `406.81 kB`, `ShoppingListsPage.js` `9.24 kB`, `GroceryCataloguePage.js` `8.34 kB`, `InventoryPage.js` `7.45 kB`, `AlertsPage.js` `5.31 kB`).
+  - `npm run dev` + backend probe (`GET http://127.0.0.1:5000/api/health`) — **PASSED** (`200 OK` `{"success":true,"message":"Smart Grocery List API is running"}`).
+  - Live Chrome Audit across all 5 main routes × 3 viewports (`1280×800` Desktop, `768×1024` Tablet, `375×812` Mobile):
+    - Every route loaded directly with zero broken chunks, zero clipped elements, and `scrollWidth <= innerWidth` across all 15 route×viewport checks.
+    - Mobile (`375×812`) `Add Product (Preview)` modal fit inside `731px` (`max-h-[90vh] overflow-y-auto`, `scrollHeight: 778`) with `Escape` closing and restoring focus; `MobileDrawer` passed `Escape`, `"Close navigation menu"` click, and auto-close on navigation.
+    - `/` redirect, `/design-system`, `/unknown-route` 404, Back/Forward, Grocery/Inventory/Alerts filters & clears, and Shopping Lists switching + Redux item toggle persistence all passed.
+    - Browser console: **0 errors, 0 warnings** across the entire session.
+- **Issues Discovered:** None
+- **Pending Tasks:**
+  - Await project owner & ChatGPT review of Task 7 to formally close **Phase 2 – Frontend Creation**.
+- **Next Recommended Implementation Step:**
+  - Formally close Phase 2 upon review, then proceed to **Phase 3 – Backend Setup** when authorized.

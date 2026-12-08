@@ -68,6 +68,7 @@ flowchart TD
   - Desktop (`lg+`): Fixed `w-64` `Sidebar` on the left (`SidebarBrand` + `SidebarNav` using React Router `NavLink`), sticky `TopHeader`, and scrollable main content (`<main>` with `max-w-6xl` and `<Outlet />`).
   - Tablet/Mobile (`< lg`): Collapsible `MobileDrawer` triggered by the `TopHeader` hamburger button, with focus trapping, `Escape`/backdrop dismissal, body scroll locking, and focus restoration.
 - **Route Hierarchy (`client/src/App.jsx`):**
+  - Uses `React.lazy()` and `<Suspense fallback={<LoadingState label="Loading page..." />}>` for route-level code splitting (isolating `DashboardPage`/Recharts from lighter routes).
   - `/` → redirects to `/dashboard`
   - `/dashboard` → `DashboardPage` (placeholder)
   - `/grocery` → `GroceryCataloguePage` (placeholder)

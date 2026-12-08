@@ -80,7 +80,7 @@ The interface uses a clean, calm **Fresh Pantry** aesthetic built around a deep 
 - `Card` (`Card`, `CardHeader`, `CardTitle`, `CardDescription`): Surface container with configurable `padding` (`none`, `sm`, `md`, `lg`).
 - `Badge`: Semantic status pills (`neutral`, `primary`, `success`, `warning`, `danger`, `info`) in `sm` and `md` sizes.
 - `Spinner`: Accessible loading indicator (`role="status"`, `aria-label`, `sr-only` text).
-- `Modal`: Accessible dialog (`role="dialog"`, `aria-modal="true"`, `aria-labelledby` or `ariaLabel` fallback, initial focus placement, `Tab`/`Shift+Tab` keyboard focus trapping, focus restoration on close, `document.body` scroll locking, Escape key dismissal, and strict `event.target === event.currentTarget` backdrop dismissal).
+- `Modal`: Accessible dialog (`role="dialog"`, `aria-modal="true"`, `aria-labelledby` or `ariaLabel` fallback, initial focus placement, `Tab`/`Shift+Tab` keyboard focus trapping, focus restoration on close, `document.body` scroll locking, Escape key dismissal, strict `event.target === event.currentTarget` backdrop dismissal, and `max-h-[90vh] overflow-y-auto` internal scrolling for small viewports).
 
 ### `client/src/components/common/` (Shared Application Components)
 - `PageHeader`: Responsive page title, optional badge, description, and action slot.
