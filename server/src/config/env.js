@@ -11,6 +11,39 @@ const ALLOWED_NODE_ENVS = ['development', 'test', 'production'];
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
 /**
+ * Validates a MongoDB connection URI without ever exposing credentials in errors.
+ * @param {string} uri
+ * @returns {string}
+ */
+export function validateMongoUri(uri) {
+  if (typeof uri !== 'string' || !uri.trim()) {
+    throw new Error('MONGO_URI is not configured. Set MONGO_URI in your environment.');
+  }
+
+  const trimmed = uri.trim();
+  if (!trimmed.startsWith('mongodb://') && !trimmed.startsWith('mongodb+srv://')) {
+    throw new Error(
+      'Invalid MONGO_URI format. Expected a mongodb:// or mongodb+srv:// connection string.'
+    );
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error(
+      'Invalid MONGO_URI format. Connection string could not be parsed.'
+    );
+  }
+
+  if (!parsed.hostname) {
+    throw new Error('Invalid MONGO_URI format. Missing database host.');
+  }
+
+  return trimmed;
+}
+
+/**
  * Validates and normalizes environment configuration from a source object.
  * @param {Record<string, string | undefined>} source
  */
@@ -45,8 +78,11 @@ export function validateEnv(source = process.env) {
     );
   }
 
-  // Reserved for Phase 4 (MongoDB Atlas connection) — not connected in Phase 3
-  const mongoUri = source.MONGO_URI || '';
+  const rawMongoUri = source.MONGO_URI;
+  const mongoUri =
+    rawMongoUri !== undefined && rawMongoUri.trim() !== ''
+      ? validateMongoUri(rawMongoUri)
+      : '';
 
   return Object.freeze({
     nodeEnv,
