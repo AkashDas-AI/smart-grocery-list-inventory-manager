@@ -812,3 +812,35 @@
   - Await ChatGPT & project owner review of Phase 4 Task 3 before proceeding to **Phase 4 – Task 4** (Mongoose Schemas, Indexes & Seed Data).
 - **Next Recommended Implementation Step:**
   - Proceed to **Phase 4 – Task 4** (Six-Collection Mongoose Schemas, Indexes & Seed Data) when authorized.
+
+---
+
+## 2026-12-09 — Phase 4 Task 4: Final Audit and Formal Closure
+
+- **Active Development Phase:** Phase 4 – MongoDB Connection (`COMPLETED`; Phase 5 – Authentication remains `NOT STARTED`)
+- **Task Performed:**
+  - Completed the final Phase 4 audit across `server/src/config/env.js`, `server/src/config/database.js`, `server/src/server.js`, `server/src/app.js`, `server/src/controllers/healthController.js`, `.env.example`, `.gitignore`, and `docs/`.
+  - Executed final live MongoDB Atlas verification, endpoint contract checks, lifecycle checks, and Git/security hygiene checks.
+  - Formally marked **Phase 4 – MongoDB Connection** as `COMPLETED` in `docs/PROJECT_ROADMAP.md` and kept **Phase 5 – Authentication** as `NOT STARTED`.
+- **Summary of Approved Phase 4 Tasks (Tasks 1–3):**
+  - **Task 1 (`0efb953`, `e692f84`):** Installed `mongoose@^9.13.3`, implemented `validateMongoUri()` in `env.js`, and created `config/database.js` (`connectDB`, `disconnectDB`, `getConnectionState`).
+  - **Task 2 (`237193b`, `c30b718`):** Integrated DB startup/shutdown lifecycle in `server.js` (production enforcement, development degraded mode, `SIGINT`/`SIGTERM` graceful shutdown) and added `GET /api/ready` & `GET /api/v1/ready`.
+  - **Task 3 (`527343e`, `ebc18b9`, `b88ab55`, `5a790ed`):** Created dedicated Atlas user `smart_grocery_app` (`readWrite@smart_grocery_manager`), added `49.47.155.51/32` to Atlas Network Access, updated `validateMongoUri` for multi-host standard `mongodb://` URIs, configured local `.env`, and verified live Atlas connectivity.
+- **Final Audit & Live Verification Results (All 12 Acceptance Criteria Passed):**
+  - Independent `app.js` & `database.js` import (`APP_IMPORT: function`, `readyState: 0`, sanitized error `LEAKED: false`) — **PASSED**.
+  - Live Atlas `connectDB()` & duplicate-safe call (`readyState: 1`, `SAME_CONN: true`, `DB_NAME: smart_grocery_manager`) — **PASSED**.
+  - Live Atlas administrative ping (`{"ok":1}`) — **PASSED**.
+  - Live disconnect & reconnect (`AFTER_DISCONNECT: 0`, `LIVE_RECONNECT: 1`) — **PASSED**.
+  - Integrated `npm run dev` (`FE: 200`, `/api/health: 200`, `/api/v1/health: 200`, `/api/ready: 200`, `/api/v1/ready: 200`, Vite proxy `/api/ready: 200`) — **PASSED**.
+  - Production startup (`NODE_ENV=production`) with live Atlas (`PROD_H: 200`, `PROD_R: 200`) — **PASSED**.
+  - Development degraded mode (`DEGRADED_READY: 503`) & live graceful `shutdown('SIGTERM')` (`HTTP server closed.`, `MongoDB disconnected cleanly.`) — **PASSED**.
+  - Security & Git hygiene (`.env` exists locally, `.gitignore:15:.env`, untracked, clean working tree on `main`, no remote configured) — **PASSED**.
+- **Deferred Work (Planned Phases):**
+  - Mongoose schemas/models for the 6 collections (`users`, `groceryitems`, `inventories`, `shoppinglists`, `transactions`, `notifications`), authentication (`Phase 5`), feature CRUD & alerts (`Phases 6–9`), and automated Supertest suites (`Phase 11`) remain scheduled for their designated phases.
+- **Files Modified:**
+  - `docs/PROJECT_ROADMAP.md`
+  - `docs/EXECUTION_LOG.md`
+- **Pending Tasks:**
+  - Await project owner instruction to begin **Phase 5 – Authentication**.
+- **Next Recommended Implementation Step:**
+  - Begin **Phase 5 – Authentication** when authorized by Akash Das.

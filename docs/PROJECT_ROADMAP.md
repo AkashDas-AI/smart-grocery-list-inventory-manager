@@ -13,8 +13,8 @@
 | Phase 1 | Project Setup | COMPLETED | Documentation Initialization |
 | Phase 2 | Frontend Creation | COMPLETED | Phase 1 |
 | Phase 3 | Backend Setup | COMPLETED | Phase 1 |
-| Phase 4 | MongoDB Connection | IN PROGRESS | Phase 3 |
-| Phase 5 | Authentication | Not Started | Phase 2, Phase 3, Phase 4 |
+| Phase 4 | MongoDB Connection | COMPLETED | Phase 3 |
+| Phase 5 | Authentication | NOT STARTED | Phase 2, Phase 3, Phase 4 |
 | Phase 6 | Grocery Item CRUD | Not Started | Phase 4, Phase 5 |
 | Phase 7 | Inventory Quantity Updates | Not Started | Phase 6 |
 | Phase 8 | Low-stock and Expiry Alerts | Not Started | Phase 6, Phase 7 |
@@ -77,17 +77,23 @@
   - `FOLDER_STRUCTURE.md`, `SYSTEM_ARCHITECTURE.md`, and `EXECUTION_LOG.md` synchronized.
 
 ### Phase 4 – MongoDB Connection
-- **Status:** IN PROGRESS (Tasks 1–3 completed and live-verified with MongoDB Atlas `smart_grocery_manager`; Task 4 schemas/models & seed data pending)
+- **Status:** COMPLETED (Tasks 1–4 implemented, live Atlas-verified, and formally closed on 2026-12-09)
 - **Dependencies:** Phase 3
 - **Objectives:**
-  - Configure MongoDB connection using environment variables.
-  - Handle connection success, failure, and graceful error logging.
+  - Configure MongoDB Atlas connection using environment variables.
+  - Handle connection success, failure, readiness reporting, and graceful shutdown.
+- **Completed Tasks (Tasks 1–4):**
+  - Task 1: Mongoose Setup & `MONGO_URI` Validation (`COMPLETED`)
+  - Task 2: Server Lifecycle, Graceful Shutdown & `/api/ready` + `/api/v1/ready` (`COMPLETED`)
+  - Task 3: Dedicated Atlas User (`smart_grocery_app`), Network Access & Live Integration (`COMPLETED`)
+  - Task 4: Final Audit & Formal Closure (`COMPLETED`)
 - **Acceptance Criteria:**
-  - Backend connects reliably to MongoDB without hardcoding credentials.
-  - `DATABASE_DESIGN.md` updated with actual connection and ODM configuration.
+  - Backend connects reliably to MongoDB Atlas (`smart_grocery_manager`) without hardcoding credentials.
+  - Readiness (`200` connected / `503` disconnected) and liveness (`200`) contracts verified.
+  - `SYSTEM_ARCHITECTURE.md`, `TECHNOLOGY_STACK.md`, `FOLDER_STRUCTURE.md`, and `EXECUTION_LOG.md` synchronized.
 
 ### Phase 5 – Authentication
-- **Status:** Not Started
+- **Status:** NOT STARTED
 - **Dependencies:** Phase 2, Phase 3, Phase 4
 - **Objectives:**
   - Implement user registration, login, password hashing, token issuance, and auth middleware.
