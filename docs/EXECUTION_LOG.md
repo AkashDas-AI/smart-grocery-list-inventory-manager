@@ -535,3 +535,43 @@
   - Await ChatGPT & project owner review of Phase 3 Task 1 before proceeding to **Phase 3 – Task 2**.
 - **Next Recommended Implementation Step:**
   - Proceed to **Phase 3 – Task 2** (Security Middleware, Validation, and Centralized Error Handling) when authorized.
+
+---
+
+## 2026-12-08 — Phase 3 Task 2: Middleware, Security and Error Handling
+
+- **Active Development Phase:** Phase 3 – Backend Setup (Task 2 — IN PROGRESS)
+- **Task Performed:**
+  - Created `server/src/utils/AppError.js` (`AppError` operational error class and `asyncHandler` promise wrapper).
+  - Created `server/src/middleware/errorMiddleware.js` (`notFoundHandler` and `createErrorHandler` handling `AppError`, malformed JSON `400`, payload-too-large `413`, development-only `stack`, and production 5xx message masking).
+  - Updated `server/src/app.js` with deliberate middleware ordering: `helmet()`, origin-restricted `cors()` (no wildcard, no pre-auth credentials), `express.json({ limit: '10kb' })`, `GET /api/health`, `notFoundHandler`, and `createErrorHandler(config)`.
+  - Updated `docs/FOLDER_STRUCTURE.md`, `docs/SYSTEM_ARCHITECTURE.md`, and `docs/PROJECT_ROADMAP.md` (`Phase 3` remains `IN PROGRESS`).
+- **Files Created:**
+  - `server/src/utils/AppError.js`
+  - `server/src/middleware/errorMiddleware.js`
+- **Files Modified:**
+  - `server/src/app.js`
+  - `docs/FOLDER_STRUCTURE.md`
+  - `docs/SYSTEM_ARCHITECTURE.md`
+  - `docs/PROJECT_ROADMAP.md`
+  - `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None (`GET /api/health` contract preserved; no DB or business routes added)
+- **Git Commits Created (Backend):**
+  - `448ee18` — `feat(backend): add security middleware and centralized error handling`
+- **Tests Executed & Actual Results:**
+  - Isolated `createApp` + `createErrorHandler` + `asyncHandler` test in both `development` and `production` modes — **PASSED**:
+    - `GET /api/health`: `200 OK` with Helmet headers (`x-content-type-options: nosniff`, `x-frame-options: SAMEORIGIN`, `content-security-policy` present).
+    - `GET /api/does-not-exist`: `404` JSON (`hasStack: true` in dev, `hasStack: false` in prod).
+    - Malformed JSON `POST /api/health`: `400` JSON `Invalid JSON payload in request body`.
+    - CORS allowed origin (`http://localhost:5173`): `200`, `OPTIONS` preflight `204` (`Access-Control-Allow-Origin: http://localhost:5173`).
+    - CORS rejected origin (`https://evil.example`): `403` JSON `Origin not allowed by CORS policy`.
+    - Unexpected sync throw & `asyncHandler` rejection: `500` (`hasStack: true` in dev; `hasStack: false`, `message: Internal server error` in prod).
+  - `npm run dev` integrated regression — **PASSED** (`FRONTEND: 200`, `BACKEND_HEALTH: 200`, `VITE_PROXY_HEALTH: 200`).
+  - `NODE_ENV=production` `npm --prefix server start` — **PASSED** (`Server running in production mode on port 5000`, `/api/health` `200`).
+  - Invalid `PORT="invalid_port"` — **PASSED** (`EXIT_CODE: 1` with clear `Invalid PORT` error).
+- **Issues Discovered:** None
+- **Pending Tasks:**
+  - Await ChatGPT & project owner review of Phase 3 Task 2 before proceeding to **Phase 3 – Task 3**.
+- **Next Recommended Implementation Step:**
+  - Proceed to **Phase 3 – Task 3** (Modular Routing, Controllers, Validation, and Health/API Architecture) when authorized.

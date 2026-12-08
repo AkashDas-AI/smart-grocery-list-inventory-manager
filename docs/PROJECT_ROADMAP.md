@@ -61,7 +61,7 @@
   - Design system, architecture, and execution records synchronized in `docs/`.
 
 ### Phase 3 – Backend Setup
-- **Status:** IN PROGRESS (Task 1 — Backend Foundation and Configuration implemented; Task 2 security/error middleware pending)
+- **Status:** IN PROGRESS (Tasks 1–2 implemented: foundation, env config, security middleware, and centralized error handling; Task 3 modular routing/controllers pending)
 - **Dependencies:** Phase 1
 - **Objectives:**
   - Initialize the Node.js backend server.

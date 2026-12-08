@@ -105,8 +105,17 @@ flowchart TD
 - **Centralized Environment Configuration (`server/src/config/env.js`):**
   - Loads root `.env` via `dotenv` and validates `NODE_ENV` (`development` | `test` | `production`), `PORT` (`1`–`65535`, default `5000`), and `CLIENT_URL` (`http:`/`https:` URL, default `http://localhost:5173`), throwing explicit startup errors on invalid values. Reserves `MONGO_URI` for Phase 4 without connecting.
 - **Application vs. Server Separation (`server/src/app.js` & `server/src/server.js`):**
-  - `app.js` exports `createApp(config)` and default `app` configured with `helmet()`, `cors()`, `express.json()`, `GET /api/health`, 404 handler, and basic error-handling foundation without calling `app.listen()`.
+  - `app.js` exports `createApp(config)` and default `app` without calling `app.listen()`.
   - `server.js` binds `env.port`, logs startup mode/port, handles `EADDRINUSE`/`EACCES` startup errors, and handles `SIGINT`/`SIGTERM` graceful shutdown.
+- **Middleware Pipeline Order (`server/src/app.js`):**
+  1. `helmet()` — Default HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, CSP, etc.).
+  2. `cors(...)` — Origin-restricted to `config.clientUrl` (allows non-browser/no-origin requests; rejects unapproved origins with `403` `AppError`; no `credentials` before auth).
+  3. `express.json({ limit: '10kb' })` — JSON body parsing with `10kb` payload limit.
+  4. Route handlers (`GET /api/health` preserved).
+  5. `notFoundHandler` (`server/src/middleware/errorMiddleware.js`) — Forwards unmatched routes as `404` `AppError`.
+  6. `createErrorHandler(config)` (`server/src/middleware/errorMiddleware.js`) — Final centralized error middleware returning `{ success: false, message }` (plus `stack` only when `nodeEnv !== 'production'`, masking 5xx internals as `'Internal server error'` in production, and handling malformed JSON `400` and oversized `413` payloads).
+- **Error Utilities (`server/src/utils/AppError.js`):**
+  - `AppError` (operational error with HTTP status code `400`–`599`) and `asyncHandler` (forwards rejected async route promises to `next`).
 
 ---
 

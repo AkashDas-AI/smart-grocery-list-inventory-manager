@@ -39,10 +39,12 @@ Smart Grocery List & Inventory Manager/
 │   │   │   └── env.js              # Centralized dotenv loading and env validation
 │   │   ├── controllers/            # HTTP request/response handlers
 │   │   ├── middleware/             # Auth, validation, and error middleware
+│   │   │   └── errorMiddleware.js  # 404 notFoundHandler and centralized errorHandler
 │   │   ├── models/                 # Mongoose schemas/models (Phase 4–9)
 │   │   ├── routes/                 # Express route definitions
 │   │   ├── services/               # Business logic separated from HTTP layer
 │   │   ├── utils/                  # Shared backend helper functions
+│   │   │   └── AppError.js         # Operational AppError class and asyncHandler wrapper
 │   │   ├── app.js                  # Express application setup (importable without listening)
 │   │   └── server.js               # HTTP server startup, port binding, and shutdown handling
 │   └── package.json                # Backend dependencies and scripts
