@@ -10,7 +10,7 @@
 
 | Phase | Name | Status | Dependencies |
 | :--- | :--- | :--- | :--- |
-| Phase 1 | Project Setup | Not Started | Documentation Initialization |
+| Phase 1 | Project Setup | IN PROGRESS | Documentation Initialization |
 | Phase 2 | Frontend Creation | Not Started | Phase 1 |
 | Phase 3 | Backend Setup | Not Started | Phase 1 |
 | Phase 4 | MongoDB Connection | Not Started | Phase 3 |
@@ -31,13 +31,14 @@
 ## Phase Breakdown
 
 ### Phase 1 – Project Setup
-- **Status:** Not Started
+- **Status:** IN PROGRESS (Task 1 — Folder Structure & Initial Application Foundation implemented; remaining Phase 1 verification/tasks pending)
 - **Objectives:**
-  - Initialize the repository structure (e.g., `client/` and `server/` or equivalent separation).
-  - Configure Git (`.gitignore`), environment variable templates (`.env.example`), and base project metadata.
+  - Initialize the repository structure (`client/` and `server/`).
+  - Configure Git (`.gitignore`), environment variable templates (`.env.example`), `README.md`, and root/package manifests.
 - **Acceptance Criteria:**
-  - Clean folder structure created.
+  - Clean folder structure created (`docs/FOLDER_STRUCTURE.md` documented).
   - `.gitignore` excludes `node_modules`, `.env`, and build artifacts.
+  - Frontend production build succeeds and backend `/api/health` responds cleanly.
   - `docs/` updated with exact folder layout and setup instructions.
 
 ### Phase 2 – Frontend Creation

@@ -65,4 +65,29 @@ While the technology stack above is **officially approved and fixed**, specific 
 
 ## 3. Dependency Tracking
 
-No packages are installed yet. Exact package versions from `package.json` will be recorded here as dependencies are installed starting in Phase 1.
+### Phase 1 Foundation Dependencies (Declared & Installed)
+
+#### Root (`package.json`)
+- `concurrently` (`^9.1.2`, devDependency) — Runs frontend and backend dev servers together
+
+#### Frontend (`client/package.json`)
+- `react` (`^19.0.0`) & `react-dom` (`^19.0.0`)
+- `react-router-dom` (`^7.2.0`)
+- `@reduxjs/toolkit` (`^2.6.0`) & `react-redux` (`^9.2.0`)
+- `axios` (`^1.8.0`)
+- `lucide-react` (`^0.475.0`)
+- `recharts` (`^2.15.1`)
+- `vite` (`^6.2.0`, devDependency) & `@vitejs/plugin-react` (`^4.3.4`, devDependency)
+- `tailwindcss` (`^4.0.9`, devDependency) & `@tailwindcss/vite` (`^4.0.9`, devDependency)
+
+#### Backend (`server/package.json`)
+- `express` (`^4.21.2`)
+- `cors` (`^2.8.5`)
+- `dotenv` (`^16.4.7`)
+- `helmet` (`^8.0.0`)
+- `nodemon` (`^3.1.9`, devDependency)
+
+### Deferred Dependencies (Future Phases)
+- **Phase 4 (Database):** `mongoose`
+- **Phase 5 (Authentication):** `jsonwebtoken`, `bcryptjs`, `express-validator`
+- **Phase 11 (Testing):** `vitest`, `@testing-library/react`, `supertest`

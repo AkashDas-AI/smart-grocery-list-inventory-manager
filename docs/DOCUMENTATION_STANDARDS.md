@@ -33,6 +33,7 @@
 | `TECHNOLOGY_STACK.md` | **Created** | Confirmed and planned technologies, rationale, and dependency tracking |
 | `SYSTEM_ARCHITECTURE.md` | **Created** | High-level architecture, request lifecycle, and module integration |
 | `DATABASE_DESIGN.md` | **Created** | Six-collection MongoDB Atlas design, planned schemas, relationships, and indexes |
+| `FOLDER_STRUCTURE.md` | **Created** | Repository directory layout, module responsibilities, and frontend/backend separation |
 | `DOCUMENTATION_STANDARDS.md` | **Created** | Naming conventions, maintenance rules, and document index |
 | `EXECUTION_LOG.md` | **Created** | Chronological log of all implementation phases, changes, and validations |
 | `FRONTEND_ARCHITECTURE.md` | *Planned (Phase 2)* | React structure, routing, state management, and UI components |
