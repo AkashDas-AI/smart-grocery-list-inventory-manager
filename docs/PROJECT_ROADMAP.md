@@ -77,7 +77,7 @@
   - `FOLDER_STRUCTURE.md`, `SYSTEM_ARCHITECTURE.md`, and `EXECUTION_LOG.md` synchronized.
 
 ### Phase 4 – MongoDB Connection
-- **Status:** IN PROGRESS (Tasks 1–2 implemented and offline-validated; Task 3 blocked on missing local `.env` / usable Atlas credentials for `smart_grocery_manager`; schemas/models pending)
+- **Status:** IN PROGRESS (Tasks 1–2 implemented; Task 3 created dedicated `smart_grocery_app` user and local `.env`, but live Atlas connection is blocked by current public IP `49.47.155.51` not in Atlas IP Access List and local `querySrv ECONNREFUSED`; schemas/models pending)
 - **Dependencies:** Phase 3
 - **Objectives:**
   - Configure MongoDB connection using environment variables.

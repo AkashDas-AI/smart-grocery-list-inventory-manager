@@ -747,3 +747,36 @@
   - Obtain authorized `MONGO_URI` in local `.env` (or explicit permission to create a dedicated `smart_grocery_manager` Atlas user), then run live Atlas ping & `/api/ready` `200` verification.
 - **Next Recommended Implementation Step:**
   - Project owner to provide local `.env` with `MONGO_URI` (or authorize creating a dedicated Atlas database user) to complete live Atlas verification.
+
+---
+
+## 2026-12-09 — Phase 4 Task 3 Continuation: Atlas User Creation & Live Integration Attempt
+
+- **Active Development Phase:** Phase 4 – MongoDB Connection (Task 3 — Blocked on Network Access & SRV DNS)
+- **Task Performed:**
+  - Inspected Atlas Network Access (`49.47.154.86/32`, `49.47.154.221/32`, `49.47.154.78/32`; `0.0.0.0/0` not configured) and `JobTrackerCluster` SRV host (`jobtrackercluster.uccwkny.mongodb.net`) without modifying network rules.
+  - Created dedicated SCRAM database user `smart_grocery_app` scoped strictly to `readWrite@smart_grocery_manager` (leaving `jobtracker_app` untouched).
+  - Created local `.env` with `MONGO_URI` targeting `smart_grocery_manager` and verified `.env` is ignored by `.gitignore` and untracked.
+  - Attempted live Atlas connection, ping, dev/prod startup, and graceful shutdown checks.
+- **Files Created:**
+  - `.env` (local only, untracked and ignored by `.gitignore`)
+- **Files Modified:**
+  - `docs/SYSTEM_ARCHITECTURE.md`
+  - `docs/PROJECT_ROADMAP.md`
+  - `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None
+- **Tests Executed & Actual Results:**
+  - `git check-ignore -v .env` — **PASSED** (`.gitignore:15:.env`; `nothing to commit, working tree clean`).
+  - Live `connectDB()` / Atlas ping — **FAILED (Blocked)**:
+    1. Local DNS resolver returned `querySrv ECONNREFUSED _mongodb._tcp.jobtrackercluster.uccwkny.mongodb.net`.
+    2. Current public IP (`49.47.155.51`) is not in the Atlas IP Access List (which lists `49.47.154.86/32`, `49.47.154.221/32`, `49.47.154.78/32`).
+  - Integrated `npm run dev` (degraded mode fallback) — **PASSED** (`Server running in development mode on port 5000`, `/api/ready` returned `503` `{"success":false,"message":"Database connection is not ready","data":{"database":"disconnected"}}`).
+  - Production startup (`NODE_ENV=production`) — **PASSED refusal behavior** (refused to accept HTTP requests when DB connection failed).
+  - Graceful `shutdown('SIGTERM')` — **PASSED** (`HTTP server closed.`, clean exit `0` with zero credential leakage).
+- **Issues Discovered:**
+  - Live Atlas connection blocked by (1) `49.47.155.51/32` not yet authorized in Atlas Network Access, and (2) local `querySrv ECONNREFUSED` DNS resolution.
+- **Pending Tasks:**
+  - Authorize `49.47.155.51/32` in Atlas Network Access (or use standard non-SRV seedlist if local DNS blocks SRV) and re-run live Atlas ping + `/api/ready` `200` verification.
+- **Next Recommended Implementation Step:**
+  - Approve adding `49.47.155.51/32` to Atlas Network Access (and/or standard connection string if DNS SRV remains blocked) to complete live Atlas verification.
