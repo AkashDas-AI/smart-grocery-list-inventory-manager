@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import env from './config/env.js';
 import { AppError } from './utils/AppError.js';
+import apiRouter from './routes/index.js';
 import {
   notFoundHandler,
   createErrorHandler,
@@ -35,13 +36,8 @@ export function createApp(config = env) {
   // 3. JSON body parsing with explicit size limit
   app.use(express.json({ limit: '10kb' }));
 
-  // 4. Health check route (Phase 1 contract preserved)
-  app.get('/api/health', (_req, res) => {
-    res.status(200).json({
-      success: true,
-      message: 'Smart Grocery List API is running',
-    });
-  });
+  // 4. Centralized API routes (/api/health & /api/v1/*)
+  app.use('/api', apiRouter);
 
   // 5. Unmatched route handler
   app.use(notFoundHandler);
