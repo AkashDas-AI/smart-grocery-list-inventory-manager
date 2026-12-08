@@ -1,6 +1,7 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import env from './config/env.js';
+import { getAuthConfig } from './config/auth.js';
 import { connectDB, disconnectDB } from './config/database.js';
 import app from './app.js';
 
@@ -16,10 +17,18 @@ export async function startServer({
   config = env,
   application = app,
   connect = connectDB,
+  validateAuth = getAuthConfig,
 } = {}) {
   const isProduction = config.nodeEnv === 'production';
 
   if (isProduction) {
+    try {
+      validateAuth();
+    } catch (error) {
+      console.error(`Startup aborted: ${error.message}`);
+      process.exit(1);
+    }
+
     if (!config.mongoUri) {
       console.error('Startup aborted: MONGO_URI is required in production mode.');
       process.exit(1);

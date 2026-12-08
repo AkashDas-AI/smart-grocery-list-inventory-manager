@@ -49,6 +49,10 @@ export function createErrorHandler(config = env) {
       message,
     };
 
+    if (Array.isArray(err?.errors) && err.errors.length > 0) {
+      payload.errors = err.errors;
+    }
+
     if (!isProduction && err?.stack) {
       payload.stack = err.stack;
     }

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import healthRoutes from '../healthRoutes.js';
 import readyRoutes from '../readyRoutes.js';
+import authRoutes from '../authRoutes.js';
 
 const v1Router = Router();
 
@@ -8,8 +9,10 @@ const v1Router = Router();
 v1Router.use('/health', healthRoutes);
 v1Router.use('/ready', readyRoutes);
 
-// Future Phase 5–9 feature routers will be registered here:
-// v1Router.use('/auth', authRoutes);
+// Authentication routes (/api/v1/auth/*)
+v1Router.use('/auth', authRoutes);
+
+// Future Phase 6–9 feature routers will be registered here:
 // v1Router.use('/grocery', groceryRoutes);
 // v1Router.use('/inventory', inventoryRoutes);
 // v1Router.use('/shopping-lists', shoppingListRoutes);
