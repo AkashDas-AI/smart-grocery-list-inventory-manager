@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import healthRoutes from '../healthRoutes.js';
+import readyRoutes from '../readyRoutes.js';
 
 const v1Router = Router();
 
-// Versioned health endpoint (/api/v1/health)
+// Versioned liveness & readiness endpoints (/api/v1/health, /api/v1/ready)
 v1Router.use('/health', healthRoutes);
+v1Router.use('/ready', readyRoutes);
 
 // Future Phase 5–9 feature routers will be registered here:
 // v1Router.use('/auth', authRoutes);
