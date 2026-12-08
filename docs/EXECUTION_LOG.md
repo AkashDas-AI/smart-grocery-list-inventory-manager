@@ -107,3 +107,37 @@
   - Await author review of Phase 1 Task 1 before any further Phase 1 tasks or Phase 2.
 - **Next Recommended Implementation Step:**
   - Review Phase 1 Task 1 deliverables and confirm readiness for any remaining Phase 1 tasks or Phase 2 – Frontend Creation.
+
+---
+
+## 2026-12-08 — Phase 1 Task 2: Integrated Development Environment Validation
+
+- **Active Development Phase:** Phase 1 – Project Setup (Task 2 — Validation & Script Compatibility)
+- **Task Performed:**
+  - Verified pre-validation Git state on `main` (clean working tree) and inspected `package.json`, `client/package.json`, and `server/package.json`.
+  - Discovered that running `npm run dev` on Windows failed when `cmd.exe` invoked `concurrently.cmd` (and `nodemon.cmd` for `npm run dev:server`) due to the `&` character in the workspace folder name (`Smart Grocery List & Inventory Manager`), matching the earlier `vite.cmd` behavior.
+  - Updated root `package.json` (`dev`) to invoke `node ./node_modules/concurrently/dist/bin/concurrently.js` and `server/package.json` (`dev`) to invoke `node ./node_modules/nodemon/bin/nodemon.js src/server.js`.
+  - Validated integrated `npm run dev` startup, frontend accessibility (`http://localhost:5173/`), backend health endpoint (`http://127.0.0.1:5000/api/health`), Vite `/api` proxy (`http://localhost:5173/api/health`), independent `npm run dev:server`, and `npm run build`.
+- **Files Created:** None
+- **Files Modified:**
+  - `package.json`
+  - `server/package.json`
+  - `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None
+- **Git Commits Created:**
+  - `f7d182b` — `fix(config): resolve integrated development command execution`
+- **Tests Executed & Validation Results:**
+  - `npm run dev` (integrated) — **PASSED**:
+    - Frontend (`http://localhost:5173/`): `200 OK` (`VITE v6.4.6 ready in 516 ms`)
+    - Backend direct (`http://127.0.0.1:5000/api/health`): `200 OK` `{"success":true,"message":"Smart Grocery List API is running"}`
+    - Vite `/api` proxy (`http://localhost:5173/api/health`): `200 OK` `{"success":true,"message":"Smart Grocery List API is running"}`
+    - Process tree termination (`taskkill /T /F`): clean exit.
+  - `npm run dev:server` (independent) — **PASSED** (`200 OK` on `/api/health`, `[nodemon] 3.1.14` watching).
+  - `npm run build` — **PASSED** (`53 modules transformed`, built `client/dist/` in `1.34s`; `git check-ignore` confirmed `client/dist/` is ignored).
+- **Issues Discovered & Resolved:**
+  - Windows `cmd.exe` `.cmd` shim failure with `&` in directory path for `concurrently` and `nodemon` — resolved by invoking their Node.js entry scripts directly.
+- **Pending Tasks:**
+  - Await author review and approval of Phase 1 completion before transitioning to **Phase 2 – Frontend Creation**.
+- **Next Recommended Implementation Step:**
+  - Review Phase 1 Task 2 validation results and approve Phase 1 completion / Phase 2 start.
