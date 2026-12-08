@@ -123,6 +123,17 @@ flowchart TD
 
 ---
 
-## 6. Architecture Evolution Policy
+## 6. Implemented Database Connection Foundation (Phase 4 – Task 1)
+
+- **Environment Validation (`server/src/config/env.js`):**
+  - `validateMongoUri(uri)` validates `mongodb://` or `mongodb+srv://` URIs via `URL` parsing without ever exposing the URI or credentials in error messages or logs.
+- **Database Connection Module (`server/src/config/database.js`):**
+  - Uses `mongoose` (`^9.13.3`) and does **not** auto-connect on import.
+  - Exports `connectDB(uri)` (handles repeated/concurrent calls safely via `pendingConnection` and `readyState === 1` checks, logs sanitized `<host>/<name>`), `disconnectDB()`, and `getConnectionState()`.
+  - Server startup/shutdown lifecycle integration is deferred to Phase 4 Task 2.
+
+---
+
+## 7. Architecture Evolution Policy
 
 This document describes the approved architecture alongside implemented Phase 1–2 foundations. Once Phases 3–9 are implemented, concrete backend folder paths, middleware names, route prefixes, and actual sequence flows will be documented here and in dedicated `FRONTEND_ARCHITECTURE.md`, `BACKEND_ARCHITECTURE.md`, `API_DOCUMENTATION.md`, and `AUTHENTICATION_WORKFLOW.md` files.

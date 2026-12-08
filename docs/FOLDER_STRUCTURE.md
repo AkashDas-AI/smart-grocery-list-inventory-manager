@@ -36,7 +36,8 @@ Smart Grocery List & Inventory Manager/
 ├── server/                         # Backend Node.js + Express.js API
 │   ├── src/
 │   │   ├── config/                 # Environment and database configuration
-│   │   │   └── env.js              # Centralized dotenv loading and env validation
+│   │   │   ├── database.js         # Mongoose connectDB, disconnectDB, and getConnectionState
+│   │   │   └── env.js              # Centralized dotenv loading and env/MONGO_URI validation
 │   │   ├── controllers/            # HTTP request/response handlers
 │   │   │   └── healthController.js # Health check endpoint controller
 │   │   ├── middleware/             # Auth, validation, and error middleware
