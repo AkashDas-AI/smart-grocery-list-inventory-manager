@@ -1,15 +1,124 @@
-import { Package } from 'lucide-react';
-import PlaceholderView from './PlaceholderView';
+import { useMemo, useState } from 'react';
+import { Search, RotateCcw, Package } from 'lucide-react';
+import { Button, Input, Select, Card, Badge } from '../components/ui';
+import { PageHeader, EmptyState } from '../components/common';
+import {
+  InventorySummaryStrip,
+  InventoryList,
+} from '../features/inventory/components';
+import {
+  DEMO_STORAGE_LOCATIONS,
+  DEMO_INVENTORY_ITEMS,
+} from '../features/inventory/data/inventoryDemoData';
+import { DEMO_GROCERY_CATEGORIES } from '../features/grocery/data/groceryDemoData';
 
 export default function InventoryPage() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedLocation, setSelectedLocation] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+
+  const filteredItems = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return DEMO_INVENTORY_ITEMS.filter((item) => {
+      const matchesSearch =
+        !query || item.productName.toLowerCase().includes(query);
+      const matchesLocation =
+        !selectedLocation || item.storageLocation === selectedLocation;
+      const matchesCategory =
+        !selectedCategory || item.category === selectedCategory;
+      return matchesSearch && matchesLocation && matchesCategory;
+    });
+  }, [searchQuery, selectedLocation, selectedCategory]);
+
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() || selectedLocation || selectedCategory
+  );
+
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setSelectedLocation('');
+    setSelectedCategory('');
+  };
+
   return (
-    <PlaceholderView
-      title="Inventory"
-      phaseLabel="Planned · Phase 7"
-      description="User-specific pantry stock levels, storage locations, minimum thresholds, and expiry dates."
-      icon={<Package className="h-6 w-6" aria-hidden="true" />}
-      emptyTitle="Inventory Management Not Yet Implemented"
-      emptyDescription="Stock-in, stock-out, quantity adjustments, and transaction history will be implemented in Phase 7."
-    />
+    <div className="space-y-6">
+      <PageHeader
+        title="Inventory"
+        badge={<Badge variant="primary">Demo Preview</Badge>}
+        description="User-specific stock records referencing catalogue products (one record per product and expiry date). Values shown are illustrative placeholders."
+      />
+
+      <InventorySummaryStrip items={DEMO_INVENTORY_ITEMS} />
+
+      {/* Search, Storage Location, and Category Filters */}
+      <Card padding="sm">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+          <div className="sm:col-span-4">
+            <Input
+              label="Search Inventory"
+              placeholder="Search by product name..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              leftIcon={<Search className="h-4 w-4" />}
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <Select
+              label="Storage Location"
+              options={[
+                { value: '', label: 'All Locations' },
+                ...DEMO_STORAGE_LOCATIONS.map((loc) => ({
+                  value: loc,
+                  label: loc,
+                })),
+              ]}
+              value={selectedLocation}
+              onChange={(e) => setSelectedLocation(e.target.value)}
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <Select
+              label="Category"
+              options={[
+                { value: '', label: 'All Categories' },
+                ...DEMO_GROCERY_CATEGORIES.map((cat) => ({
+                  value: cat,
+                  label: cat,
+                })),
+              ]}
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <Button
+              variant="outline"
+              className="w-full"
+              disabled={!hasActiveFilters}
+              onClick={handleClearFilters}
+              leftIcon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+            >
+              Clear
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      {/* Inventory Table / Mobile Cards or Empty State */}
+      {filteredItems.length > 0 ? (
+        <InventoryList items={filteredItems} />
+      ) : (
+        <EmptyState
+          icon={<Package className="h-6 w-6" aria-hidden="true" />}
+          title="No matching inventory records"
+          description="No illustrative stock records match your current search, location, or category filter."
+          action={
+            <Button variant="secondary" onClick={handleClearFilters}>
+              Clear Active Filters
+            </Button>
+          }
+        />
+      )}
+    </div>
   );
 }
