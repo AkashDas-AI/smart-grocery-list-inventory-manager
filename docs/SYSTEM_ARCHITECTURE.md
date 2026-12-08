@@ -111,11 +111,15 @@ flowchart TD
   1. `helmet()` — Default HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, CSP, etc.).
   2. `cors(...)` — Origin-restricted to `config.clientUrl` (allows non-browser/no-origin requests; rejects unapproved origins with `403` `AppError`; no `credentials` before auth).
   3. `express.json({ limit: '10kb' })` — JSON body parsing with `10kb` payload limit.
-  4. Route handlers (`GET /api/health` preserved).
+  4. Centralized API Router (`server/src/routes/index.js` mounted at `/api`):
+     - Preserves `GET /api/health` for backwards compatibility, monitoring, and the Vite `/api` proxy.
+     - Mounts `v1Router` (`server/src/routes/v1/index.js`) at `/api/v1` (serving `GET /api/v1/health` now and future Phase 5–9 feature routes).
   5. `notFoundHandler` (`server/src/middleware/errorMiddleware.js`) — Forwards unmatched routes as `404` `AppError`.
   6. `createErrorHandler(config)` (`server/src/middleware/errorMiddleware.js`) — Final centralized error middleware returning `{ success: false, message }` (plus `stack` only when `nodeEnv !== 'production'`, masking 5xx internals as `'Internal server error'` in production, and handling malformed JSON `400` and oversized `413` payloads).
-- **Error Utilities (`server/src/utils/AppError.js`):**
-  - `AppError` (operational error with HTTP status code `400`–`599`) and `asyncHandler` (forwards rejected async route promises to `next`).
+- **API Response & Controller Conventions:**
+  - **Success (`server/src/utils/apiResponse.js`):** Future controllers send responses via `sendSuccess(res, { statusCode, message, data })` (`{ success: true, message }` plus optional `data` when defined).
+  - **Failure (`server/src/utils/AppError.js`):** Controllers wrap async handlers with `asyncHandler` and throw `AppError` (or forward via `next(err)`) to reach the single centralized error middleware.
+  - **Separation of Responsibilities:** Routes map HTTP paths/middleware -> Controllers parse requests, call Services, and return `sendSuccess` -> Services encapsulate business/DB logic (Phases 4–9).
 
 ---
 

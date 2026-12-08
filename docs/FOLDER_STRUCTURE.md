@@ -38,12 +38,18 @@ Smart Grocery List & Inventory Manager/
 │   │   ├── config/                 # Environment and database configuration
 │   │   │   └── env.js              # Centralized dotenv loading and env validation
 │   │   ├── controllers/            # HTTP request/response handlers
+│   │   │   └── healthController.js # Health check endpoint controller
 │   │   ├── middleware/             # Auth, validation, and error middleware
 │   │   │   └── errorMiddleware.js  # 404 notFoundHandler and centralized errorHandler
 │   │   ├── models/                 # Mongoose schemas/models (Phase 4–9)
 │   │   ├── routes/                 # Express route definitions
+│   │   │   ├── v1/
+│   │   │   │   └── index.js        # Versioned API router (/api/v1)
+│   │   │   ├── healthRoutes.js     # Health route mapping
+│   │   │   └── index.js            # Top-level /api router (/api/health & /api/v1)
 │   │   ├── services/               # Business logic separated from HTTP layer
 │   │   ├── utils/                  # Shared backend helper functions
+│   │   │   ├── apiResponse.js      # Standardized sendSuccess response helper
 │   │   │   └── AppError.js         # Operational AppError class and asyncHandler wrapper
 │   │   ├── app.js                  # Express application setup (importable without listening)
 │   │   └── server.js               # HTTP server startup, port binding, and shutdown handling
