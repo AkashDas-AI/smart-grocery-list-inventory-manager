@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Search, RotateCcw, Package } from 'lucide-react';
 import { Button, Input, Select, Card, Badge } from '../components/ui';
 import { PageHeader, EmptyState } from '../components/common';
@@ -7,19 +8,23 @@ import {
   InventoryList,
 } from '../features/inventory/components';
 import {
-  DEMO_STORAGE_LOCATIONS,
-  DEMO_INVENTORY_ITEMS,
-} from '../features/inventory/data/inventoryDemoData';
-import { DEMO_GROCERY_CATEGORIES } from '../features/grocery/data/groceryDemoData';
+  selectInventoryItems,
+  selectStorageLocations,
+} from '../store/slices/inventorySlice';
+import { selectGroceryCategories } from '../store/slices/grocerySlice';
 
 export default function InventoryPage() {
+  const inventoryItems = useSelector(selectInventoryItems);
+  const storageLocations = useSelector(selectStorageLocations);
+  const categories = useSelector(selectGroceryCategories);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLocation, setSelectedLocation] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return DEMO_INVENTORY_ITEMS.filter((item) => {
+    return inventoryItems.filter((item) => {
       const matchesSearch =
         !query || item.productName.toLowerCase().includes(query);
       const matchesLocation =
@@ -28,7 +33,7 @@ export default function InventoryPage() {
         !selectedCategory || item.category === selectedCategory;
       return matchesSearch && matchesLocation && matchesCategory;
     });
-  }, [searchQuery, selectedLocation, selectedCategory]);
+  }, [inventoryItems, searchQuery, selectedLocation, selectedCategory]);
 
   const hasActiveFilters = Boolean(
     searchQuery.trim() || selectedLocation || selectedCategory
@@ -48,7 +53,7 @@ export default function InventoryPage() {
         description="User-specific stock records referencing catalogue products (one record per product and expiry date). Values shown are illustrative placeholders."
       />
 
-      <InventorySummaryStrip items={DEMO_INVENTORY_ITEMS} />
+      <InventorySummaryStrip items={inventoryItems} />
 
       {/* Search, Storage Location, and Category Filters */}
       <Card padding="sm">
@@ -67,7 +72,7 @@ export default function InventoryPage() {
               label="Storage Location"
               options={[
                 { value: '', label: 'All Locations' },
-                ...DEMO_STORAGE_LOCATIONS.map((loc) => ({
+                ...storageLocations.map((loc) => ({
                   value: loc,
                   label: loc,
                 })),
@@ -81,7 +86,7 @@ export default function InventoryPage() {
               label="Category"
               options={[
                 { value: '', label: 'All Categories' },
-                ...DEMO_GROCERY_CATEGORIES.map((cat) => ({
+                ...categories.map((cat) => ({
                   value: cat,
                   label: cat,
                 })),

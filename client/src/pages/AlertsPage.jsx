@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Bell } from 'lucide-react';
 import { Badge, Button } from '../components/ui';
 import { PageHeader, EmptyState } from '../components/common';
@@ -7,22 +8,23 @@ import {
   AlertFilterBar,
   AlertList,
 } from '../features/alerts/components';
-import { DEMO_ALERTS } from '../features/alerts/data/alertsDemoData';
+import { selectAlerts } from '../store/slices/alertsSlice';
 
 export default function AlertsPage() {
+  const alerts = useSelector(selectAlerts);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredAlerts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return DEMO_ALERTS.filter((alert) => {
+    return alerts.filter((alert) => {
       const matchesCategory =
         !selectedCategory || alert.category === selectedCategory;
       const matchesSearch =
         !query || alert.productName.toLowerCase().includes(query);
       return matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [alerts, selectedCategory, searchQuery]);
 
   const hasActiveFilters = Boolean(selectedCategory || searchQuery.trim());
 
@@ -39,7 +41,7 @@ export default function AlertsPage() {
         description="Illustrative low-stock, expiring-soon, and expired inventory notifications. Automated alert generation will be implemented in Phase 8."
       />
 
-      <AlertsSummaryStrip alerts={DEMO_ALERTS} />
+      <AlertsSummaryStrip alerts={alerts} />
 
       <AlertFilterBar
         selectedCategory={selectedCategory}

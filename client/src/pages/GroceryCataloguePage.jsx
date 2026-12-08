@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Plus, Search, RotateCcw, Apple } from 'lucide-react';
 import { Button, Input, Select, Card, Badge } from '../components/ui';
 import { PageHeader, EmptyState } from '../components/common';
@@ -7,18 +8,21 @@ import {
   ProductFormModal,
 } from '../features/grocery/components';
 import {
-  DEMO_GROCERY_CATEGORIES,
-  DEMO_GROCERY_PRODUCTS,
-} from '../features/grocery/data/groceryDemoData';
+  selectGroceryProducts,
+  selectGroceryCategories,
+} from '../store/slices/grocerySlice';
 
 export default function GroceryCataloguePage() {
+  const products = useSelector(selectGroceryProducts);
+  const categories = useSelector(selectGroceryCategories);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return DEMO_GROCERY_PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       const matchesSearch =
         !query ||
         product.name.toLowerCase().includes(query) ||
@@ -27,7 +31,7 @@ export default function GroceryCataloguePage() {
         !selectedCategory || product.category === selectedCategory;
       return matchesSearch && matchesCategory;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [products, searchQuery, selectedCategory]);
 
   const hasActiveFilters = Boolean(searchQuery.trim() || selectedCategory);
 
@@ -70,7 +74,7 @@ export default function GroceryCataloguePage() {
               label="Category"
               options={[
                 { value: '', label: 'All Categories' },
-                ...DEMO_GROCERY_CATEGORIES.map((cat) => ({
+                ...categories.map((cat) => ({
                   value: cat,
                   label: cat,
                 })),

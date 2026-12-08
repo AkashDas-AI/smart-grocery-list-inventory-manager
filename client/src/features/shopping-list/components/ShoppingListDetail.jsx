@@ -10,6 +10,7 @@ import {
   Input,
 } from '../../../components/ui';
 import { cn } from '../../../utils/cn';
+import { formatCurrency } from '../../../utils/formatters';
 
 export function ShoppingListDetail({ list, onToggleItem }) {
   const [newItemName, setNewItemName] = useState('');
@@ -51,7 +52,7 @@ export function ShoppingListDetail({ list, onToggleItem }) {
           </div>
           <CardDescription className="mt-1">
             Created {list.createdAtLabel} · {completed} of {total} items checked ·
-            Est. ${estimatedTotal.toFixed(2)}
+            Est. {formatCurrency(estimatedTotal)}
           </CardDescription>
         </div>
       </CardHeader>
@@ -94,7 +95,7 @@ export function ShoppingListDetail({ list, onToggleItem }) {
                 <p className="text-xs text-text-muted">
                   Qty: {item.quantity} {item.unit}
                   {typeof item.estimatedPrice === 'number' &&
-                    ` · Est. $${item.estimatedPrice.toFixed(2)}`}
+                    ` · Est. ${formatCurrency(item.estimatedPrice)}`}
                 </p>
               </div>
             </button>

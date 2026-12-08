@@ -1,6 +1,7 @@
 import { Calendar } from 'lucide-react';
 import { Card, Badge } from '../../../components/ui';
 import { cn } from '../../../utils/cn';
+import { formatCurrency } from '../../../utils/formatters';
 
 export function ShoppingListCards({ lists, selectedListId, onSelectList }) {
   return (
@@ -56,7 +57,7 @@ export function ShoppingListCards({ lists, selectedListId, onSelectList }) {
                     {completed}/{total} items checked
                   </span>
                   <span className="font-semibold text-text-primary">
-                    Est. ${estimatedCost.toFixed(2)}
+                    Est. {formatCurrency(estimatedCost)}
                   </span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">

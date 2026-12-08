@@ -1,5 +1,6 @@
 import { ShoppingCart, ListChecks, DollarSign } from 'lucide-react';
 import { Card } from '../../../components/ui';
+import { formatCurrency } from '../../../utils/formatters';
 
 export function ShoppingListSummary({ lists }) {
   const totalLists = lists.length;
@@ -25,7 +26,7 @@ export function ShoppingListSummary({ lists }) {
     },
     {
       label: 'Estimated Total',
-      value: `$${estimatedSpend.toFixed(2)}`,
+      value: formatCurrency(estimatedSpend),
       icon: DollarSign,
       tone: 'bg-info-bg text-info-text border-info-border',
     },

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Plus, ShoppingCart } from 'lucide-react';
 import { Button, Badge } from '../components/ui';
 import { PageHeader, EmptyState } from '../components/common';
@@ -8,32 +9,28 @@ import {
   ShoppingListDetail,
   AddShoppingListModal,
 } from '../features/shopping-list/components';
-import { DEMO_SHOPPING_LISTS } from '../features/shopping-list/data/shoppingListDemoData';
+import {
+  selectShoppingLists,
+  selectSelectedShoppingListId,
+  selectShoppingList,
+  toggleShoppingListItem,
+} from '../store/slices/shoppingListSlice';
 
 export default function ShoppingListsPage() {
-  const [lists, setLists] = useState(DEMO_SHOPPING_LISTS);
-  const [selectedListId, setSelectedListId] = useState(
-    DEMO_SHOPPING_LISTS[0]?.id || null
-  );
+  const dispatch = useDispatch();
+  const lists = useSelector(selectShoppingLists);
+  const selectedListId = useSelector(selectSelectedShoppingListId);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   const selectedList =
     lists.find((list) => list.id === selectedListId) || lists[0] || null;
 
+  const handleSelectList = (listId) => {
+    dispatch(selectShoppingList(listId));
+  };
+
   const handleToggleItem = (listId, itemId) => {
-    setLists((prev) =>
-      prev.map((list) => {
-        if (list.id !== listId) return list;
-        return {
-          ...list,
-          items: list.items.map((item) =>
-            item.id === itemId
-              ? { ...item, isPurchased: !item.isPurchased }
-              : item
-          ),
-        };
-      })
-    );
+    dispatch(toggleShoppingListItem({ listId, itemId }));
   };
 
   return (
@@ -61,7 +58,7 @@ export default function ShoppingListsPage() {
             <ShoppingListCards
               lists={lists}
               selectedListId={selectedList?.id}
-              onSelectList={setSelectedListId}
+              onSelectList={handleSelectList}
             />
           </div>
           <div className="lg:col-span-7">

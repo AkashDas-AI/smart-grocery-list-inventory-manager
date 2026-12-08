@@ -1,9 +1,6 @@
 import { MapPin, Calendar } from 'lucide-react';
 import { Card, Badge } from '../../../components/ui';
-
-function formatPrice(amount) {
-  return `$${Number(amount).toFixed(2)}`;
-}
+import { formatCurrency } from '../../../utils/formatters';
 
 export function InventoryList({ items }) {
   return (
@@ -47,7 +44,7 @@ export function InventoryList({ items }) {
                     </span>
                   </td>
                   <td className="px-4 py-3.5 font-medium text-text-secondary">
-                    {formatPrice(item.purchasePrice)}
+                    {formatCurrency(item.purchasePrice)}
                   </td>
                   <td className="px-4 py-3.5 text-text-secondary">
                     <span className="inline-flex items-center gap-1">
@@ -84,7 +81,7 @@ export function InventoryList({ items }) {
                 </p>
               </div>
               <span className="text-sm font-semibold text-text-primary">
-                {formatPrice(item.purchasePrice)}
+                {formatCurrency(item.purchasePrice)}
               </span>
             </div>
 
