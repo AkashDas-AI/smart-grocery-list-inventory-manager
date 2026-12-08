@@ -204,3 +204,38 @@
   - Await project owner review of Phase 2 Task 1 before starting Phase 2 Task 2 (layouts, navigation, and routing).
 - **Next Recommended Implementation Step:**
   - Review the Design System Foundation preview and approve proceeding to **Phase 2 – Task 2** (Application Layout & Navigation).
+
+---
+
+## 2026-12-08 — Phase 2 Task 1: Modal Accessibility Audit & Browser Verification
+
+- **Active Development Phase:** Phase 2 – Frontend Creation (Task 1 — Accessibility Audit & Correction)
+- **Task Performed:**
+  - Audited `client/src/components/ui/Modal.jsx` and identified missing initial focus placement, keyboard focus trapping, focus restoration on close, background scroll locking, and `aria-label` fallback when `title` is omitted.
+  - Implemented all missing behaviors in `client/src/components/ui/Modal.jsx` using React refs (`dialogRef`, `previousFocusRef`, `onCloseRef`), `FOCUSABLE_SELECTOR`, `Tab`/`Shift+Tab` wrapping, `document.body.style.overflow = 'hidden'` with cleanup restoration, and `event.target === event.currentTarget` backdrop click handling.
+  - Executed live Chrome browser verification on `http://localhost:5173/` alongside `npm run build` and backend `/api/health` regression checks.
+- **Files Created:** None
+- **Files Modified:**
+  - `client/src/components/ui/Modal.jsx`
+  - `docs/FRONTEND_DESIGN_SYSTEM.md`
+  - `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None
+- **Git Commits Created (Code):**
+  - `cfb851e` — `fix(frontend): add focus trap, focus restoration, and scroll lock to Modal`
+- **Tests Executed & Actual Results:**
+  - `npm run build` — **PASSED** (`vite v6.4.6`, `1628 modules transformed`, CSS `19.74 kB`, JS `293.55 kB`, built in `3.30s`).
+  - Chrome Browser Verification (`http://localhost:5173/`):
+    - Visual layout rendered cleanly without overlaps or clipping.
+    - Initial focus moved inside `[role="dialog"]` (`Close dialog` button).
+    - `Tab` and `Shift+Tab` cycled strictly inside `[role="dialog"]`.
+    - `document.body.style.overflow` locked to `'hidden'` while open and restored to `''` on close.
+    - Inside-dialog click kept modal open; `Escape` and backdrop click both closed the modal and restored focus to `"Open Modal Preview"`.
+    - Console observations: zero errors during modal interactions; two pre-existing initial-load console messages observed (`combineReducers` empty reducer in Phase 1 `store.js`, and 404 for `/favicon.ico`).
+  - Backend `npm run dev:server` (`/api/health`) — **PASSED** (`200 OK` `{"success":true,"message":"Smart Grocery List API is running"}`).
+- **Issues Discovered:**
+  - Pre-existing Redux empty `reducer: {}` in `client/src/store/store.js` logs a console error until slices are registered; `/favicon.ico` returns 404 until an icon is added.
+- **Pending Tasks:**
+  - Await project owner approval to proceed to **Phase 2 – Task 2**.
+- **Next Recommended Implementation Step:**
+  - Proceed to **Phase 2 – Task 2** (Application Layout, Navigation, and Routing) when authorized.
