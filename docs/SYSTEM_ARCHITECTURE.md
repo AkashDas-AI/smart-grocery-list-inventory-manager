@@ -91,6 +91,11 @@ flowchart TD
 - **Alerts Feature Structure (`client/src/features/alerts/`):**
   - `data/alertsDemoData.js`: Temporary illustrative `Notification` records (`DEMO_ALERTS`) across `Low Stock`, `Expiring Soon`, and `Expired Items`.
   - `components/`: `AlertsSummaryStrip.jsx`, `AlertFilterBar.jsx` (category filter tabs + search + clear), and `AlertList.jsx`.
+- **Redux Toolkit State Architecture (`client/src/store/`):**
+  - `store.js`: Configures `grocery`, `inventory`, `shoppingList`, and `alerts` slices (`configureStore`).
+  - `slices/grocerySlice.js`, `inventorySlice.js`, `shoppingListSlice.js` (with `selectShoppingList` & `toggleShoppingListItem`), and `alertsSlice.js`: Manage shared domain state initialized from temporary demo data (`isDemo: true`, `status: 'idle'`, `error: null`). Purely local UI state (search drafts, filter dropdowns, modal/drawer open state, temporary form inputs) remains in component `useState`.
+- **Axios HTTP Service Foundation (`client/src/services/`):**
+  - `apiClient.js`: Centralized Axios instance configured with `VITE_API_BASE_URL || '/api'`, `10000ms` timeout, JSON headers, and `normalizeApiError` response interceptor. Ready for feature service modules in Phases 5–9.
 
 ---
 

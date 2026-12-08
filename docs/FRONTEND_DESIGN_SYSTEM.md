@@ -86,6 +86,8 @@ The interface uses a clean, calm **Fresh Pantry** aesthetic built around a deep 
 - `PageHeader`: Responsive page title, optional badge, description, and action slot.
 - `SectionContainer`: Section heading, description, optional actions, and content spacing.
 - `EmptyState`: Dashed empty-state container with icon, title, description, and optional action.
+- `LoadingState`: Centered `Spinner` with accessible loading label for async data views.
+- `ErrorState`: Accessible `role="alert"` error presentation with `AlertCircle` icon, message, and optional `onRetry` action button.
 
 ---
 
@@ -104,4 +106,4 @@ The interface uses a clean, calm **Fresh Pantry** aesthetic built around a deep 
 - **`Sidebar.jsx` & `navConfig.js`:** Centralized route definitions (`NAV_ITEMS`, `getRouteMeta`) drive the fixed desktop sidebar (`hidden lg:flex lg:w-64`), mobile drawer, and `TopHeader` title/subtitle. Active links use `NavLink` (`aria-current="page"` and `bg-primary-50 text-primary-800 border-primary-200`).
 - **`MobileDrawer.jsx`:** Accessible `< lg` slide-over drawer (`role="dialog"`, `aria-modal="true"`, `Tab`/`Shift+Tab` focus trap, `Escape` & backdrop dismissal, `document.body.style.overflow = 'hidden'`, focus restoration to hamburger trigger, and auto-close on navigation).
 - **`TopHeader.jsx`:** Displays route-derived title/subtitle, non-functional notifications placeholder button, and illustrative `Guest Preview` profile pill.
-- **Redux Store Note:** `client/src/store/store.js` intentionally remains `configureStore({ reducer: {} })` until feature/auth slices are introduced in later phases; the resulting `combineReducers` console message will resolve automatically when the first slice is registered.
+- **Redux Store Note:** `client/src/store/store.js` registers four domain slices (`grocery`, `inventory`, `shoppingList`, `alerts`), resolving the earlier empty-reducer console error while keeping local UI state (`isMobileNavOpen`, modals, search/filter inputs) in components.

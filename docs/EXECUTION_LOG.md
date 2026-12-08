@@ -392,3 +392,45 @@
   - Await project owner review of Phase 2 Task 5 before proceeding to **Phase 2 – Task 6** (Frontend State and Architecture Consolidation).
 - **Next Recommended Implementation Step:**
   - Proceed to **Phase 2 – Task 6** (Frontend State and Architecture Consolidation) when authorized by Akash Das.
+
+---
+
+## 2026-12-08 — Phase 2 Task 6: Frontend State and Architecture Consolidation
+
+- **Active Development Phase:** Phase 2 – Frontend Creation (Task 6 — IN PROGRESS)
+- **Task Performed:**
+  - Replaced the empty Redux `reducer: {}` with four genuine domain slices (`grocerySlice.js`, `inventorySlice.js`, `shoppingListSlice.js`, `alertsSlice.js`) in `client/src/store/`, keeping local UI state (search inputs, filters, modals, drawer) inside components and avoiding redundant dashboard/auth slices.
+  - Wired `GroceryCataloguePage.jsx`, `InventoryPage.jsx`, `ShoppingListsPage.jsx`, and `AlertsPage.jsx` to Redux selectors/dispatch.
+  - Created the centralized Axios HTTP foundation (`client/src/services/apiClient.js` with `VITE_API_BASE_URL || '/api'`, `10000ms` timeout, and `normalizeApiError` response interceptor, plus `services/index.js`).
+  - Added reusable `LoadingState.jsx` and `ErrorState.jsx` under `client/src/components/common/`, extracted shared `formatCurrency` into `client/src/utils/formatters.js`, and removed unused `client/src/pages/PlaceholderView.jsx`.
+  - Updated `docs/SYSTEM_ARCHITECTURE.md` and `docs/FRONTEND_DESIGN_SYSTEM.md`; kept `docs/PROJECT_ROADMAP.md` at `Phase 2` `IN PROGRESS`.
+- **Files Created:**
+  - `client/src/store/slices/grocerySlice.js`, `inventorySlice.js`, `shoppingListSlice.js`, `alertsSlice.js`
+  - `client/src/services/apiClient.js`, `client/src/services/index.js`
+  - `client/src/utils/formatters.js`
+  - `client/src/components/common/LoadingState.jsx`, `ErrorState.jsx`
+- **Files Modified:**
+  - `client/src/store/store.js`
+  - `client/src/components/common/index.js`
+  - `client/src/pages/GroceryCataloguePage.jsx`, `InventoryPage.jsx`, `ShoppingListsPage.jsx`, `AlertsPage.jsx`
+  - `client/src/features/inventory/components/InventoryList.jsx`
+  - `client/src/features/shopping-list/components/ShoppingListSummary.jsx`, `ShoppingListCards.jsx`, `ShoppingListDetail.jsx`
+  - `docs/SYSTEM_ARCHITECTURE.md`, `docs/FRONTEND_DESIGN_SYSTEM.md`, `docs/EXECUTION_LOG.md`
+- **Files Deleted:**
+  - `client/src/pages/PlaceholderView.jsx` (unused placeholder)
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None (backend `/api/health` regression-verified)
+- **Git Commits Created (Frontend):**
+  - `38c7e99` — `refactor(frontend): consolidate Redux state and service architecture`
+- **Tests Executed & Actual Results:**
+  - `npm run build` — **PASSED** (`vite v6.4.6`, `2087 modules transformed`, CSS `27.18 kB`, JS `770.93 kB`, built in `6.84s`).
+  - `npm run dev` + backend probe (`GET http://127.0.0.1:5000/api/health`) — **PASSED** (`200 OK` `{"success":true,"message":"Smart Grocery List API is running"}`).
+  - Live Chrome Browser Verification across all 5 routes (`/dashboard`, `/grocery`, `/inventory`, `/shopping-lists`, `/alerts`):
+    - All 5 routes rendered and filtered cleanly; Redux state (`Weekend Brunch Prep` selection and toggled `Frozen Mixed Berries`) persisted across `/shopping-lists` -> `/alerts` -> `/shopping-lists`.
+    - Console output across all 5 routes: **0 errors, 0 warnings** (`Store does not have a valid reducer` completely eliminated).
+    - Responsive regression (`768×1024` Tablet & `375×812` Mobile): zero horizontal overflow (`scrollWidth <= innerWidth`).
+- **Issues Discovered:** None
+- **Pending Tasks:**
+  - Await project owner review of Phase 2 Task 6 before proceeding to **Phase 2 – Task 7** (Responsive Design and Frontend Validation).
+- **Next Recommended Implementation Step:**
+  - Proceed to **Phase 2 – Task 7** (Responsive Design and Frontend Validation) when authorized by Akash Das.
