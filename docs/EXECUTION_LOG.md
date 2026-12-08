@@ -844,3 +844,38 @@
   - Await project owner instruction to begin **Phase 5 – Authentication**.
 - **Next Recommended Implementation Step:**
   - Begin **Phase 5 – Authentication** when authorized by Akash Das.
+
+---
+
+## 2026-12-09 — Phase 5 Task 1: User Model and Authentication Foundation
+
+- **Active Development Phase:** Phase 5 – Authentication (Task 1 — IN PROGRESS)
+- **Task Performed:**
+  - Installed `jsonwebtoken@^9.0.3` and `bcryptjs@^3.0.3` in `server/package.json`.
+  - Created `server/src/models/User.js` (`name`, `email` unique/lowercase/trimmed, `password` `select: false` + `toJSON`/`toObject` stripped, `pre('save')` `bcryptjs` hashing with `isModified('password')` guard, `comparePassword()`).
+  - Created `server/src/config/auth.js` (`validateAuthConfig`, `getAuthConfig`, `signAccessToken`, `verifyAccessToken` with `1d` default expiration) and updated `.env.example` with safe placeholders.
+  - Created `server/src/middleware/authMiddleware.js` (`createAuthMiddleware` / `protect`) extracting Bearer tokens, verifying signatures/expiration, loading safe user `{ id, name, email }`, and returning `401` vs `500` via centralized error middleware.
+  - Updated `docs/DATABASE_DESIGN.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/TECHNOLOGY_STACK.md`, and `docs/PROJECT_ROADMAP.md` (`Phase 5` -> `IN PROGRESS`).
+- **Files Created:**
+  - `server/src/models/User.js`
+  - `server/src/config/auth.js`
+  - `server/src/middleware/authMiddleware.js`
+- **Files Modified:**
+  - `server/package.json`, `server/package-lock.json`
+  - `.env.example`
+  - `docs/DATABASE_DESIGN.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/TECHNOLOGY_STACK.md`, `docs/PROJECT_ROADMAP.md`, `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:**
+  - Added `jsonwebtoken@^9.0.3` and `bcryptjs@^3.0.3` to `server/package.json`.
+- **Database or API Changes:**
+  - Added `User` Mongoose model (`users` collection); no auth API endpoints added yet.
+- **Git Commits Created (Backend):**
+  - `61d7218` — `feat(auth): implement User model, JWT config, and auth middleware`
+- **Tests Executed & Actual Results:**
+  - Isolated User schema, `validateAuthConfig`, JWT sign/verify/expiry, and `createAuthMiddleware` tests — **PASSED** (`VALIDATION_KEYS: email,name,password`, `NORMALIZED: Akash Das test.user@example.com JSON_HAS_PW: false`, `MW_NO_AUTH: 401`, `MW_BAD_SCHEME: 401`, `MW_BAD_TOK: 401`, `MW_EXP_TOK: 401`, `MW_VALID: 200`, `MW_MISSING_CFG_500: 500`).
+  - Live MongoDB Atlas `User` & `authMiddleware` tests (temporary test user created & deleted afterward) — **PASSED** (`HASHED_BCRYPT: true`, `COMPARE_OK: true`, `COMPARE_FAIL: false`, `NO_DOUBLE_HASH: true`, `ORDINARY_QUERY_HAS_PW: false`, `UNIQUE_INDEX_CODE: 11000`, `LIVE_MW_STATUS: 200`).
+  - Integrated `npm run dev` regression — **PASSED** (`HEALTH: 200`, `READY: 200`).
+- **Issues Discovered:** None
+- **Pending Tasks:**
+  - Await review of Phase 5 Task 1 before proceeding to **Phase 5 – Task 2** (Registration, Login, and Auth Routes).
+- **Next Recommended Implementation Step:**
+  - Proceed to **Phase 5 – Task 2** (Auth Controllers, Validation, and `/api/v1/auth` Endpoints) when authorized.

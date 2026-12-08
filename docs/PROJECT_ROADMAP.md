@@ -14,7 +14,7 @@
 | Phase 2 | Frontend Creation | COMPLETED | Phase 1 |
 | Phase 3 | Backend Setup | COMPLETED | Phase 1 |
 | Phase 4 | MongoDB Connection | COMPLETED | Phase 3 |
-| Phase 5 | Authentication | NOT STARTED | Phase 2, Phase 3, Phase 4 |
+| Phase 5 | Authentication | IN PROGRESS | Phase 2, Phase 3, Phase 4 |
 | Phase 6 | Grocery Item CRUD | Not Started | Phase 4, Phase 5 |
 | Phase 7 | Inventory Quantity Updates | Not Started | Phase 6 |
 | Phase 8 | Low-stock and Expiry Alerts | Not Started | Phase 6, Phase 7 |
@@ -93,7 +93,7 @@
   - `SYSTEM_ARCHITECTURE.md`, `TECHNOLOGY_STACK.md`, `FOLDER_STRUCTURE.md`, and `EXECUTION_LOG.md` synchronized.
 
 ### Phase 5 – Authentication
-- **Status:** NOT STARTED
+- **Status:** IN PROGRESS (Task 1 — User model, JWT config, and reusable `authMiddleware` implemented & validated; registration/login routes & frontend auth UI pending)
 - **Dependencies:** Phase 2, Phase 3, Phase 4
 - **Objectives:**
   - Implement user registration, login, password hashing, token issuance, and auth middleware.

@@ -83,11 +83,13 @@ While the technology stack above is **officially approved and fixed**, specific 
 #### Backend (`server/package.json`)
 - `express` (`^4.21.2`)
 - `mongoose` (`^9.13.3`) — Installed in Phase 4 Task 1
+- `jsonwebtoken` (`^9.0.3`) — Installed in Phase 5 Task 1
+- `bcryptjs` (`^3.0.3`) — Installed in Phase 5 Task 1
 - `cors` (`^2.8.5`)
 - `dotenv` (`^16.4.7`)
 - `helmet` (`^8.0.0`)
 - `nodemon` (`^3.1.9`, devDependency)
 
 ### Deferred Dependencies (Future Phases)
-- **Phase 5 (Authentication):** `jsonwebtoken`, `bcryptjs`, `express-validator`
+- **Phase 5 (Task 2 — Validation):** `express-validator`
 - **Phase 11 (Testing):** `vitest`, `@testing-library/react`, `supertest`

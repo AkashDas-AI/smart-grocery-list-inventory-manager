@@ -141,6 +141,17 @@ flowchart TD
 
 ---
 
-## 7. Architecture Evolution Policy
+## 7. Implemented Authentication Foundation (Phase 5 – Task 1)
+
+- **User Model (`server/src/models/User.js`):**
+  - Mongoose schema with `name`, `email` (unique, lowercase, trimmed), `password` (`select: false`, `toJSON`/`toObject` stripped), `timestamps: true`, `pre('save')` `bcryptjs` hashing (`isModified('password')` guard), and `comparePassword()` method.
+- **JWT Configuration (`server/src/config/auth.js`):**
+  - Separate from `config/database.js`. `validateAuthConfig()` validates `JWT_SECRET` (minimum 16 characters, never logged or hardcoded) and `JWT_EXPIRES_IN` (defaults to `'1d'`). Exports `getAuthConfig()`, `signAccessToken(userId)`, and `verifyAccessToken(token)`.
+- **Authentication Middleware (`server/src/middleware/authMiddleware.js`):**
+  - `createAuthMiddleware()` / `protect` extracts `Authorization: Bearer <token>`, verifies JWT signature/expiration, loads the user from MongoDB (excluding `password`), attaches `{ id, name, email }` to `req.user`, and forwards `401` `AppError` for missing/malformed/invalid/expired/orphaned tokens while preserving `500` for server/configuration errors.
+
+---
+
+## 8. Architecture Evolution Policy
 
 This document describes the approved architecture alongside implemented Phase 1–2 foundations. Once Phases 3–9 are implemented, concrete backend folder paths, middleware names, route prefixes, and actual sequence flows will be documented here and in dedicated `FRONTEND_ARCHITECTURE.md`, `BACKEND_ARCHITECTURE.md`, `API_DOCUMENTATION.md`, and `AUTHENTICATION_WORKFLOW.md` files.

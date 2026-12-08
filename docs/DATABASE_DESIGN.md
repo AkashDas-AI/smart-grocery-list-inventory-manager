@@ -32,18 +32,20 @@ The application uses **MongoDB Atlas** with **Mongoose** as its ODM. The databas
 
 ## 2. Approved Collections (6-Collection Architecture)
 
-### 1. `users`
+### 1. `users` *(Implemented — Phase 5 Task 1: `server/src/models/User.js`)*
 - **Purpose & Responsibilities:** Stores registered user accounts, authentication credentials, and profile metadata.
 - **User Ownership:** Root ownership entity; all user-scoped collections reference `users._id`.
-- **Important Fields & Data Types:**
+- **Fields & Data Types:**
   - `_id`: `ObjectId` (primary key)
-  - `name`: `String` (required, trimmed)
-  - `email`: `String` (required, unique, lowercase, trimmed)
-  - `password`: `String` (required, stored as a `bcryptjs` hash; never plaintext)
-  - `createdAt`: `Date` (auto-managed)
-  - `updatedAt`: `Date` (auto-managed)
+  - `name`: `String` (required, trimmed, `minlength: 2`, `maxlength: 80`)
+  - `email`: `String` (required, unique, lowercase, trimmed, email regex validated)
+  - `password`: `String` (required, `minlength: 8`, `select: false`, stored only as a `bcryptjs` hash with 12 salt rounds; stripped in `toJSON` and `toObject` transforms)
+  - `createdAt`: `Date` (auto-managed via `timestamps: true`)
+  - `updatedAt`: `Date` (auto-managed via `timestamps: true`)
+- **Lifecycle & Methods:**
+  - `pre('save')`: Hashes `password` with `bcryptjs` (`genSalt(12)`) only when `this.isModified('password')`, preventing double hashing on unrelated field updates.
+  - `comparePassword(candidatePassword)`: Instance method using `bcrypt.compare`.
 - **Relationships & References:** Referenced by `inventories.userId`, `shoppinglists.userId`, `transactions.userId`, and `notifications.userId`.
-- **Validation Rules:** Valid email format; non-empty name; password hashed prior to persistence.
 - **Indexes:** Unique index on `email`.
 
 ---
