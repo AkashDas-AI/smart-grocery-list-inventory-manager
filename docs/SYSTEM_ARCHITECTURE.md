@@ -76,6 +76,9 @@ flowchart TD
   - `/alerts` → `AlertsPage` (placeholder)
   - `/design-system` → `DesignSystemPreview` (temporary Task 1 showcase)
   - `*` → `NotFoundPage`
+- **Dashboard Feature Structure (`client/src/features/dashboard/`):**
+  - `data/dashboardDemoData.js`: Temporary, strictly illustrative static dataset (`DEMO_SUMMARY_METRICS`, `DEMO_CATEGORY_DISTRIBUTION`, `DEMO_EXPIRING_ITEMS`, `DEMO_LOW_STOCK_ITEMS`, `DEMO_RECENT_ACTIVITY`) separated from JSX for easy replacement with API data in Phase 9.
+  - `components/`: `SummaryCards.jsx`, `CategoryOverviewChart.jsx` (Recharts `ResponsiveContainer` + `BarChart`), `ExpiringSoonCard.jsx`, `LowStockCard.jsx`, `RecentActivityCard.jsx`.
 
 ---
 
