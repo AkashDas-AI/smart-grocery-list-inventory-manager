@@ -29,7 +29,24 @@ export function validateMongoUri(uri) {
 
   let parsed;
   try {
-    parsed = new URL(trimmed);
+    if (trimmed.startsWith('mongodb://')) {
+      const match = trimmed.match(/^mongodb:\/\/([^/?#]+)(.*)$/);
+      if (!match) {
+        throw new Error('Missing authority');
+      }
+      const authority = match[1];
+      const rest = match[2] || '';
+      const atIdx = authority.lastIndexOf('@');
+      const userInfo = atIdx !== -1 ? authority.slice(0, atIdx + 1) : '';
+      const hostsPart = atIdx !== -1 ? authority.slice(atIdx + 1) : authority;
+      const hosts = hostsPart.split(',');
+      if (hosts.length === 0 || hosts.some((h) => !h.trim())) {
+        throw new Error('Empty host in list');
+      }
+      parsed = new URL(`mongodb://${userInfo}${hosts[0]}${rest}`);
+    } else {
+      parsed = new URL(trimmed);
+    }
   } catch {
     throw new Error(
       'Invalid MONGO_URI format. Connection string could not be parsed.'
