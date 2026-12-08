@@ -129,7 +129,7 @@ flowchart TD
   - `validateMongoUri(uri)` validates `mongodb://` or `mongodb+srv://` URIs via `URL` parsing without ever exposing the URI or credentials in error messages or logs.
 - **Database Connection Module (`server/src/config/database.js`):**
   - Uses `mongoose` (`^9.13.3`) and does **not** auto-connect on import.
-  - Exports `connectDB(uri)`, `disconnectDB()`, and `getConnectionState()`.
+  - Exports `connectDB(uri)` (deduplicates concurrent calls via `pendingConnection`, skips if `readyState === 1`, and sanitizes error messages without exposing credentials), `disconnectDB()`, and `getConnectionState()`.
 - **Server Startup & Graceful Shutdown (`server/src/server.js`, Phase 4 – Task 2):**
   - **Production (`NODE_ENV=production`):** Requires `MONGO_URI` and a successful `connectDB()` before binding the HTTP port; aborts with exit code `1` and a sanitized message if either fails.
   - **Development (`NODE_ENV !== 'production'`):** Attempts `connectDB()` when `MONGO_URI` is set; if `MONGO_URI` is absent or unreachable, logs a warning and starts in **degraded mode** (HTTP server active, readiness returning `503`).

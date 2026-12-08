@@ -717,3 +717,33 @@
   - Verify live Atlas connection & ping once `.env` is available, and proceed to **Phase 4 – Task 3** (Mongoose Schemas & Indexes) when authorized.
 - **Next Recommended Implementation Step:**
   - Await ChatGPT & project owner review of Phase 4 Task 2 before proceeding to **Phase 4 – Task 3**.
+
+---
+
+## 2026-12-09 — Phase 4 Task 3: Atlas Access Inspection & Offline Reliability Validation
+
+- **Active Development Phase:** Phase 4 – MongoDB Connection (Task 3 — Blocked on Atlas Credentials)
+- **Task Performed:**
+  - Inspected local workspace, host environment variables, CLI tools (`atlas`, `mongosh`), and authenticated Chrome MongoDB Atlas session (`https://cloud.mongodb.com/`).
+  - Confirmed no `.env` file or `MONGO_URI` exists locally; Atlas UI is signed in (`JobTrackerCluster`, user `jobtracker_app` scoped to `readWrite@job_tracker`), but Atlas never displays existing user passwords and modifying Atlas users/settings without explicit permission is prohibited.
+  - Completed offline reliability and security validation on `server/src/config/database.js` and `.gitignore`.
+  - Updated `docs/SYSTEM_ARCHITECTURE.md` and `docs/PROJECT_ROADMAP.md` (`Phase 4` remains `IN PROGRESS`).
+- **Files Created:** None (`.env` not created because usable credentials are unavailable)
+- **Files Modified:**
+  - `docs/SYSTEM_ARCHITECTURE.md`
+  - `docs/PROJECT_ROADMAP.md`
+  - `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None
+- **Tests Executed & Actual Results:**
+  - Environment & `.env` inspection — **COMPLETED** (no `.env`, no `MONGO_URI`, no `atlas`/`mongosh` CLI).
+  - Chrome Atlas UI check — **COMPLETED** (signed in to `JobTrackerCluster`; existing password masked/unavailable; no Atlas changes made).
+  - Concurrent `connectDB()` deduplication & credential sanitization check — **PASSED** (`CONCURRENT_CALL_COUNT: 1`, `LEAKED: false` on simulated `MongoServerError`).
+  - `git check-ignore -v .env` — **PASSED** (`.gitignore:15:.env`).
+  - Live Atlas connection, ping, `readyState === 1`, and live `/api/ready` `200` — **Not tested (Blocked)** due to missing usable Atlas credentials.
+- **Issues Discovered:**
+  - Missing usable MongoDB Atlas database user password/URI for `smart_grocery_manager` in the authorized environment.
+- **Pending Tasks:**
+  - Obtain authorized `MONGO_URI` in local `.env` (or explicit permission to create a dedicated `smart_grocery_manager` Atlas user), then run live Atlas ping & `/api/ready` `200` verification.
+- **Next Recommended Implementation Step:**
+  - Project owner to provide local `.env` with `MONGO_URI` (or authorize creating a dedicated Atlas database user) to complete live Atlas verification.
