@@ -1,0 +1,92 @@
+/**
+ * Static demonstration dataset for Alerts & Notifications (Notification model).
+ * Represents user-owned alert records for Low Stock, Expiring Soon, and
+ * Expired Items. All values are strictly illustrative placeholders.
+ */
+
+export const DEMO_ALERT_CATEGORIES = [
+  'Low Stock',
+  'Expiring Soon',
+  'Expired Items',
+];
+
+export const DEMO_ALERTS = [
+  {
+    id: 'alert-1',
+    userId: 'demo-user-1',
+    inventoryId: 'inv-3',
+    productId: 'prod-3',
+    productName: 'Pasture-Raised Whole Milk',
+    category: 'Low Stock',
+    metricLabel: '1 L remaining (Min: 2 L)',
+    severity: 'Warning',
+    severityVariant: 'warning',
+    message: 'Current stock in Fridge is below your minimum threshold of 2 L.',
+    createdAtLabel: 'Demo · Today',
+  },
+  {
+    id: 'alert-2',
+    userId: 'demo-user-1',
+    inventoryId: 'inv-6',
+    productId: 'prod-6',
+    productName: 'Whole Grain Rolled Oats',
+    category: 'Low Stock',
+    metricLabel: '200 g remaining (Min: 500 g)',
+    severity: 'Warning',
+    severityVariant: 'warning',
+    message: 'Pantry stock is running low; consider adding to your next shopping list.',
+    createdAtLabel: 'Demo · Yesterday',
+  },
+  {
+    id: 'alert-3',
+    userId: 'demo-user-1',
+    inventoryId: 'inv-2',
+    productId: 'prod-2',
+    productName: 'Baby Spinach Leaves',
+    category: 'Expiring Soon',
+    metricLabel: 'Expires Dec 10, 2026 (150 g)',
+    severity: 'Expiring Soon',
+    severityVariant: 'warning',
+    message: 'Approaching expiry date in Fridge. Prioritize for meals soon.',
+    createdAtLabel: 'Demo · Today',
+  },
+  {
+    id: 'alert-4',
+    userId: 'demo-user-1',
+    inventoryId: 'inv-7',
+    productId: 'prod-7',
+    productName: 'Artisan Sourdough Loaf',
+    category: 'Expiring Soon',
+    metricLabel: 'Expires Dec 12, 2026 (1 loaf)',
+    severity: 'Attention',
+    severityVariant: 'info',
+    message: 'Best used within the next few days to avoid spoilage.',
+    createdAtLabel: 'Demo · Today',
+  },
+  {
+    id: 'alert-5',
+    userId: 'demo-user-1',
+    inventoryId: 'inv-4',
+    productId: 'prod-4',
+    productName: 'Plain Greek Yogurt',
+    category: 'Expired Items',
+    metricLabel: 'Expired Dec 06, 2026 (500 g)',
+    severity: 'Expired',
+    severityVariant: 'danger',
+    message: 'Past its recorded expiry date in Fridge. Review and remove if spoiled.',
+    createdAtLabel: 'Demo · 2 days ago',
+  },
+  {
+    id: 'alert-6',
+    userId: 'demo-user-1',
+    inventoryId: 'inv-8',
+    productId: 'prod-9',
+    productName: 'Fresh Cilantro Bunch',
+    category: 'Expired Items',
+    metricLabel: 'Expired Dec 05, 2026 (1 bunch)',
+    severity: 'Expired',
+    severityVariant: 'danger',
+    message: 'Recorded expiry date has passed. Check Fridge storage.',
+    createdAtLabel: 'Demo · 3 days ago',
+  },
+];

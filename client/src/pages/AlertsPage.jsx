@@ -1,15 +1,69 @@
+import { useMemo, useState } from 'react';
 import { Bell } from 'lucide-react';
-import PlaceholderView from './PlaceholderView';
+import { Badge, Button } from '../components/ui';
+import { PageHeader, EmptyState } from '../components/common';
+import {
+  AlertsSummaryStrip,
+  AlertFilterBar,
+  AlertList,
+} from '../features/alerts/components';
+import { DEMO_ALERTS } from '../features/alerts/data/alertsDemoData';
 
 export default function AlertsPage() {
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredAlerts = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return DEMO_ALERTS.filter((alert) => {
+      const matchesCategory =
+        !selectedCategory || alert.category === selectedCategory;
+      const matchesSearch =
+        !query || alert.productName.toLowerCase().includes(query);
+      return matchesCategory && matchesSearch;
+    });
+  }, [selectedCategory, searchQuery]);
+
+  const hasActiveFilters = Boolean(selectedCategory || searchQuery.trim());
+
+  const handleClearFilters = () => {
+    setSelectedCategory('');
+    setSearchQuery('');
+  };
+
   return (
-    <PlaceholderView
-      title="Alerts"
-      phaseLabel="Planned · Phase 8"
-      description="Monitor low-stock warnings, expiring-soon items, and expired inventory notifications."
-      icon={<Bell className="h-6 w-6" aria-hidden="true" />}
-      emptyTitle="Alerts & Notifications Not Yet Implemented"
-      emptyDescription="Automated low-stock detection, expiry monitoring, and read/unread alert management will be implemented in Phase 8."
-    />
+    <div className="space-y-6">
+      <PageHeader
+        title="Alerts"
+        badge={<Badge variant="primary">Demo Preview</Badge>}
+        description="Illustrative low-stock, expiring-soon, and expired inventory notifications. Automated alert generation will be implemented in Phase 8."
+      />
+
+      <AlertsSummaryStrip alerts={DEMO_ALERTS} />
+
+      <AlertFilterBar
+        selectedCategory={selectedCategory}
+        onSelectCategory={setSelectedCategory}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={handleClearFilters}
+      />
+
+      {filteredAlerts.length > 0 ? (
+        <AlertList alerts={filteredAlerts} />
+      ) : (
+        <EmptyState
+          icon={<Bell className="h-6 w-6" aria-hidden="true" />}
+          title="No matching alerts"
+          description="No illustrative alerts match your selected category or search query."
+          action={
+            <Button variant="secondary" onClick={handleClearFilters}>
+              Clear Active Filters
+            </Button>
+          }
+        />
+      )}
+    </div>
   );
 }
