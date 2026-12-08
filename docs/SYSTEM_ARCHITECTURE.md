@@ -1,0 +1,67 @@
+# System Architecture
+
+> **Project:** Smart Grocery List & Inventory Manager
+> **Author:** Akash Das
+> **Last Updated:** 2026-12-08
+> **Status:** Approved Architecture / Planned Implementation (No source code implemented yet)
+
+---
+
+## 1. High-Level Architecture
+
+The application is designed as a **three-tier full-stack web application** following a decoupled Client–Server architecture:
+
+1. **Presentation Tier (Frontend — React + Vite + Redux Toolkit):**
+   - Renders the user interface styled with Tailwind CSS, handles client-side routing via React Router DOM, manages global state with Redux Toolkit, visualizes analytics with Recharts, and communicates with the backend via Axios.
+2. **Application Tier (Backend — Node.js + Express.js REST API):**
+   - Exposes RESTful endpoints secured with Helmet, CORS, JWT authentication, bcryptjs password hashing, and express-validator input validation; executes business logic (product catalogue management, inventory stock movements, low-stock/expiry alerts, shopping lists) and handles errors consistently.
+3. **Data Tier (Database — MongoDB Atlas + Mongoose):**
+   - Persists data across six collections (`users`, `groceryitems`, `inventories`, `shoppinglists`, `transactions`, `notifications`) with schema validation, user-ownership scoping, and indexes.
+
+```mermaid
+flowchart LR
+    User["User (Browser)"] -->|"Interacts with UI"| Frontend["React + Vite Frontend (Vercel)"]
+    Frontend -->|"Axios HTTP / JSON + JWT"| Backend["Node.js / Express.js API (Render)"]
+    Backend -->|"Mongoose ODM Queries / Writes"| Database[("MongoDB Atlas (6 Collections)")]
+    Database -->|"Documents / Results"| Backend
+    Backend -->|"JSON Response + Status Code"| Frontend
+```
+
+---
+
+## 2. Planned Request–Response Lifecycle
+
+1. **User Action:** The user performs an action in the React UI (e.g., adding a grocery item or updating quantity).
+2. **API Request:** The frontend API service sends an HTTP request (`GET`, `POST`, `PUT`, `PATCH`, or `DELETE`) with JSON payload and authentication token (for protected routes).
+3. **Middleware Pipeline:**
+   - CORS & JSON body parsing.
+   - Authentication middleware verifies the token and attaches the authenticated user identity.
+   - Validation middleware checks request parameters and body fields.
+4. **Controller & Service Layer:**
+   - Controller delegates business logic to services/models, ensuring the authenticated user owns the target resource.
+5. **Database Operation:**
+   - MongoDB executes the query or mutation and returns the result.
+6. **Response:**
+   - Backend returns a structured JSON response with an appropriate HTTP status code (`200`, `201`, `400`, `401`, `403`, `404`, `500`).
+7. **UI Update:**
+   - Frontend updates local state and renders the updated view, loading indicator, or error message.
+
+---
+
+## 3. Planned Module Integration
+
+```mermaid
+flowchart TD
+    Auth["Authentication Module"] -->|"Protects & scopes"| Items["Grocery Item CRUD Module"]
+    Items -->|"Provides item data"| Inventory["Inventory Quantity Module"]
+    Items -->|"Provides stock & dates"| Alerts["Low-Stock & Expiry Alerts Module"]
+    Inventory -->|"Triggers stock recalculation"| Alerts
+    Items -->|"Feeds item list"| Dashboard["Dashboard & Filtering Module"]
+    Alerts -->|"Feeds alert counts & badges"| Dashboard
+```
+
+---
+
+## 4. Architecture Evolution Policy
+
+This document currently describes the **planned** architecture. Once Phases 1–5 are implemented, concrete folder paths, middleware names, route prefixes, and actual sequence flows will be documented here and in dedicated `FRONTEND_ARCHITECTURE.md`, `BACKEND_ARCHITECTURE.md`, `API_DOCUMENTATION.md`, and `AUTHENTICATION_WORKFLOW.md` files.

@@ -1,0 +1,222 @@
+# Database Design
+
+> **Project:** Smart Grocery List & Inventory Manager
+> **Author:** Akash Das
+> **Database Engine:** MongoDB Atlas (with Mongoose ODM)
+> **Last Updated:** 2026-12-08
+> **Status:** Approved Architecture / Planned Schema Implementation (To be implemented in Phases 4–9)
+
+---
+
+## 1. Database Overview
+
+The application uses **MongoDB Atlas** with **Mongoose** as its ODM. The database architecture consists of **six officially approved collections**:
+
+1. `users`
+2. `groceryitems`
+3. `inventories`
+4. `shoppinglists`
+5. `transactions`
+6. `notifications`
+
+> [!IMPORTANT]
+> **Key Separation of Concerns:** Product catalogue information (`groceryitems`) is strictly separated from user-specific stock information (`inventories`). Do not mix reusable product catalogue attributes with per-user stock quantities, thresholds, or expiry dates.
+
+> [!NOTE]
+> **Initial Design Assumption (Single Expiry Batch per Inventory Record):** In the initial implementation, one `inventories` record represents **one product (`productId`) and one expiry date (`expiryDate`)** for a given user. Tracking multiple expiry batches for the same product is a possible future enhancement and is not part of the initial implementation.
+
+> [!NOTE]
+> No Mongoose models or database connections have been implemented in source code yet. Exact field-level Mongoose options will be synchronized with the source code as Phases 4–9 are implemented.
+
+---
+
+## 2. Approved Collections (6-Collection Architecture)
+
+### 1. `users`
+- **Purpose & Responsibilities:** Stores registered user accounts, authentication credentials, and profile metadata.
+- **User Ownership:** Root ownership entity; all user-scoped collections reference `users._id`.
+- **Important Fields & Data Types:**
+  - `_id`: `ObjectId` (primary key)
+  - `name`: `String` (required, trimmed)
+  - `email`: `String` (required, unique, lowercase, trimmed)
+  - `password`: `String` (required, stored as a `bcryptjs` hash; never plaintext)
+  - `createdAt`: `Date` (auto-managed)
+  - `updatedAt`: `Date` (auto-managed)
+- **Relationships & References:** Referenced by `inventories.userId`, `shoppinglists.userId`, `transactions.userId`, and `notifications.userId`.
+- **Validation Rules:** Valid email format; non-empty name; password hashed prior to persistence.
+- **Indexes:** Unique index on `email`.
+
+---
+
+### 2. `groceryitems`
+- **Purpose & Responsibilities:** Stores **reusable product catalogue information** (product definitions shared/reusable across inventory, shopping lists, and transactions without mixing user-specific stock levels).
+- **User Ownership:** Product catalogue entity (not user-specific stock). Optionally tracks `createdBy` (`ObjectId` ref `users`) if user-contributed catalogue items are supported, while remaining reusable as a product definition.
+- **Important Fields & Data Types:**
+  - `_id`: `ObjectId` (primary key)
+  - `name`: `String` (required, trimmed)
+  - `category`: `String` (required, e.g., Produce, Dairy, Pantry, Beverages)
+  - `defaultUnit`: `String` (required, e.g., `pcs`, `kg`, `g`, `L`, `ml`, `pack`)
+  - `brand`: `String` (optional, trimmed)
+  - `description`: `String` (optional, trimmed)
+  - `createdAt`: `Date` (auto-managed)
+  - `updatedAt`: `Date` (auto-managed)
+- **Relationships & References:** Referenced by `inventories.productId`, `shoppinglists.items.productId` (or `shoppinglists.productId`), `transactions.productId`, and optionally `notifications.productId`.
+- **Validation Rules:** `name`, `category`, and `defaultUnit` are required non-empty strings.
+- **Indexes:** Text/search index on `name` and index on `category` for fast catalogue lookup and filtering.
+
+---
+
+### 3. `inventories`
+- **Purpose & Responsibilities:** Stores **user-specific stock information** for products in a user's pantry/inventory, including current quantity, low-stock threshold, and expiry date.
+- **User Ownership:** Strictly owned by a user via `userId`. All read, update, and delete operations must verify `userId` matches the authenticated user.
+- **Important Fields & Data Types:**
+  - `_id`: `ObjectId` (primary key)
+  - `userId`: `ObjectId` (required, references `users._id`)
+  - `productId`: `ObjectId` (required, references `groceryitems._id`)
+  - `quantity`: `Number` (required, `>= 0`)
+  - `unit`: `String` (required, e.g., `pcs`, `kg`, `L`)
+  - `minThreshold`: `Number` (required/defaulted `>= 0`; triggers low-stock alert when `quantity <= minThreshold`)
+  - `expiryDate`: `Date` (optional; single expiry date per inventory record per initial design assumption)
+  - `location`: `String` (optional, e.g., Fridge, Pantry, Freezer)
+  - `createdAt`: `Date` (auto-managed)
+  - `updatedAt`: `Date` (auto-managed)
+- **Relationships & References:** Belongs to `users` (`userId`); references `groceryitems` (`productId`); referenced by `transactions.inventoryId` and `notifications.inventoryId`.
+- **Validation Rules:** `quantity >= 0` and `minThreshold >= 0` (non-negative enforcement); valid `userId` and `productId` references.
+- **Indexes:**
+  - Compound index on `(userId, productId)` (supports fast user-product lookup and uniqueness under the one-record-per-product assumption).
+  - Compound index on `(userId, expiryDate)` (supports fast expiry alert queries).
+
+---
+
+### 4. `shoppinglists`
+- **Purpose & Responsibilities:** Manages user-owned grocery shopping lists and planned items to purchase.
+- **User Ownership:** Strictly owned by a user via `userId`. Users can only view and modify their own shopping lists.
+- **Important Fields & Data Types:**
+  - `_id`: `ObjectId` (primary key)
+  - `userId`: `ObjectId` (required, references `users._id`)
+  - `title`: `String` (required, trimmed, e.g., "Weekly Groceries")
+  - `items`: `Array` of item subdocuments:
+    - `productId`: `ObjectId` (optional/required reference to `groceryitems._id`)
+    - `name`: `String` (item display name)
+    - `quantity`: `Number` (required, `> 0`)
+    - `unit`: `String` (required)
+    - `isPurchased`: `Boolean` (default `false`)
+  - `status`: `String` (e.g., `active`, `completed`)
+  - `createdAt`: `Date` (auto-managed)
+  - `updatedAt`: `Date` (auto-managed)
+- **Relationships & References:** Belongs to `users` (`userId`); list items reference `groceryitems` (`productId`).
+- **Validation Rules:** `title` required; item `quantity` must be positive (`> 0`); `userId` required.
+- **Indexes:** Compound index on `(userId, status)` and `(userId, createdAt)` for fast list retrieval.
+
+---
+
+### 5. `transactions`
+- **Purpose & Responsibilities:** Records an immutable audit trail of inventory stock movements (restocks, consumption, manual adjustments, and shopping-list checkoffs).
+- **User Ownership:** Scoped to a user via `userId`. Users can only view their own stock movement history.
+- **Important Fields & Data Types:**
+  - `_id`: `ObjectId` (primary key)
+  - `userId`: `ObjectId` (required, references `users._id`)
+  - `inventoryId`: `ObjectId` (required, references `inventories._id`)
+  - `productId`: `ObjectId` (required, references `groceryitems._id`)
+  - `type`: `String` (required enum, e.g., `ADD`, `CONSUME`, `RESTOCK`, `ADJUST`, `EXPIRED_REMOVAL`)
+  - `quantityChange`: `Number` (required, non-zero delta or positive magnitude paired with `type`)
+  - `previousQuantity`: `Number` (required, `>= 0`)
+  - `newQuantity`: `Number` (required, `>= 0`)
+  - `reason`: `String` (optional notes)
+  - `createdAt`: `Date` (auto-managed timestamp of movement)
+- **Relationships & References:** Belongs to `users` (`userId`); references `inventories` (`inventoryId`) and `groceryitems` (`productId`).
+- **Validation Rules:** Valid movement `type` enum; `previousQuantity >= 0` and `newQuantity >= 0`; `quantityChange` required.
+- **Indexes:** Compound index on `(userId, createdAt)` (descending) and `(inventoryId, createdAt)` for chronological movement history.
+
+---
+
+### 6. `notifications`
+- **Purpose & Responsibilities:** Tracks low-stock and expiry alerts generated for a user's inventory items, including read/dismissed status.
+- **User Ownership:** Strictly owned by a user via `userId`. Users only see and manage their own notifications.
+- **Important Fields & Data Types:**
+  - `_id`: `ObjectId` (primary key)
+  - `userId`: `ObjectId` (required, references `users._id`)
+  - `inventoryId`: `ObjectId` (required, references `inventories._id`)
+  - `productId`: `ObjectId` (optional/recommended, references `groceryitems._id`)
+  - `type`: `String` (required enum: `LOW_STOCK`, `EXPIRING_SOON`, `EXPIRED`)
+  - `message`: `String` (required)
+  - `isRead`: `Boolean` (default `false`)
+  - `createdAt`: `Date` (auto-managed)
+  - `updatedAt`: `Date` (auto-managed)
+- **Relationships & References:** Belongs to `users` (`userId`); references `inventories` (`inventoryId`) and `groceryitems` (`productId`).
+- **Validation Rules:** Valid alert `type` enum; non-empty `message`; `userId` and `inventoryId` required.
+- **Indexes:** Compound index on `(userId, isRead, createdAt)` for fast unread alert badge counts and notification feeds.
+
+---
+
+## 3. Entity Relationship Diagram
+
+```mermaid
+erDiagram
+    USERS ||--o{ INVENTORIES : "owns"
+    USERS ||--o{ SHOPPING_LISTS : "owns"
+    USERS ||--o{ TRANSACTIONS : "records"
+    USERS ||--o{ NOTIFICATIONS : "receives"
+    GROCERY_ITEMS ||--o{ INVENTORIES : "catalogued_in"
+    GROCERY_ITEMS ||--o{ SHOPPING_LISTS : "referenced_by"
+    GROCERY_ITEMS ||--o{ TRANSACTIONS : "referenced_by"
+    INVENTORIES ||--o{ TRANSACTIONS : "tracks_movements"
+    INVENTORIES ||--o{ NOTIFICATIONS : "triggers_alerts"
+
+    USERS {
+        ObjectId _id PK
+        string name
+        string email
+        string password
+    }
+    GROCERY_ITEMS {
+        ObjectId _id PK
+        string name
+        string category
+        string defaultUnit
+        string brand
+    }
+    INVENTORIES {
+        ObjectId _id PK
+        ObjectId userId FK
+        ObjectId productId FK
+        number quantity
+        string unit
+        number minThreshold
+        date expiryDate
+    }
+    SHOPPING_LISTS {
+        ObjectId _id PK
+        ObjectId userId FK
+        string title
+        array items
+        string status
+    }
+    TRANSACTIONS {
+        ObjectId _id PK
+        ObjectId userId FK
+        ObjectId inventoryId FK
+        ObjectId productId FK
+        string type
+        number quantityChange
+        number newQuantity
+    }
+    NOTIFICATIONS {
+        ObjectId _id PK
+        ObjectId userId FK
+        ObjectId inventoryId FK
+        ObjectId productId FK
+        string type
+        string message
+        boolean isRead
+    }
+```
+
+---
+
+## 4. Data Consistency & Integrity Rules
+
+- **Strict Ownership Isolation:** Every query and mutation on `inventories`, `shoppinglists`, `transactions`, and `notifications` must scope by `userId` from the authenticated JWT session.
+- **Catalogue vs. Stock Separation:** Product metadata lives in `groceryitems`; user-specific quantities, thresholds, and expiry dates live in `inventories`.
+- **Non-Negative Stock:** `inventories.quantity` and `inventories.minThreshold` must never drop below `0`.
+- **Transaction Synchronization:** Inventory quantity updates (Phase 7) must record corresponding entries in `transactions` to keep stock movements auditable.
