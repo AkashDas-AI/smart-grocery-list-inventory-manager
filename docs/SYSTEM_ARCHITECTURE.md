@@ -100,6 +100,16 @@ flowchart TD
 
 ---
 
-## 5. Architecture Evolution Policy
+## 5. Implemented Backend Foundation & Configuration (Phase 3 – Task 1)
+
+- **Centralized Environment Configuration (`server/src/config/env.js`):**
+  - Loads root `.env` via `dotenv` and validates `NODE_ENV` (`development` | `test` | `production`), `PORT` (`1`–`65535`, default `5000`), and `CLIENT_URL` (`http:`/`https:` URL, default `http://localhost:5173`), throwing explicit startup errors on invalid values. Reserves `MONGO_URI` for Phase 4 without connecting.
+- **Application vs. Server Separation (`server/src/app.js` & `server/src/server.js`):**
+  - `app.js` exports `createApp(config)` and default `app` configured with `helmet()`, `cors()`, `express.json()`, `GET /api/health`, 404 handler, and basic error-handling foundation without calling `app.listen()`.
+  - `server.js` binds `env.port`, logs startup mode/port, handles `EADDRINUSE`/`EACCES` startup errors, and handles `SIGINT`/`SIGTERM` graceful shutdown.
+
+---
+
+## 6. Architecture Evolution Policy
 
 This document describes the approved architecture alongside implemented Phase 1–2 foundations. Once Phases 3–9 are implemented, concrete backend folder paths, middleware names, route prefixes, and actual sequence flows will be documented here and in dedicated `FRONTEND_ARCHITECTURE.md`, `BACKEND_ARCHITECTURE.md`, `API_DOCUMENTATION.md`, and `AUTHENTICATION_WORKFLOW.md` files.

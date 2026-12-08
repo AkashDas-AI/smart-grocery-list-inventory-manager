@@ -35,14 +35,16 @@ Smart Grocery List & Inventory Manager/
 │
 ├── server/                         # Backend Node.js + Express.js API
 │   ├── src/
-│   │   ├── config/                 # Environment and database configuration (Phase 4)
+│   │   ├── config/                 # Environment and database configuration
+│   │   │   └── env.js              # Centralized dotenv loading and env validation
 │   │   ├── controllers/            # HTTP request/response handlers
 │   │   ├── middleware/             # Auth, validation, and error middleware
 │   │   ├── models/                 # Mongoose schemas/models (Phase 4–9)
 │   │   ├── routes/                 # Express route definitions
 │   │   ├── services/               # Business logic separated from HTTP layer
 │   │   ├── utils/                  # Shared backend helper functions
-│   │   └── server.js               # Express app initialization, security middleware, and /api/health
+│   │   ├── app.js                  # Express application setup (importable without listening)
+│   │   └── server.js               # HTTP server startup, port binding, and shutdown handling
 │   └── package.json                # Backend dependencies and scripts
 │
 ├── docs/                           # Centralized technical documentation (UPPERCASE .md)
@@ -87,7 +89,7 @@ Smart Grocery List & Inventory Manager/
 
 ## 4. Layered Backend Organization (`server/src/`)
 
-- **`server.js`:** Entry point that loads environment variables, applies `helmet()`, `cors()`, and `express.json()`, mounts `/api/health`, and registers 404 and centralized error-handling middleware.
+- **`app.js` & `server.js`:** `app.js` creates and exports the Express application (`helmet()`, `cors()`, `express.json()`, `/api/health`, 404/error foundation) without binding a port so it can be imported independently for testing. `server.js` loads validated configuration from `config/env.js`, starts the HTTP listener, and handles startup errors and `SIGINT`/`SIGTERM` shutdown.
 - **`routes/` → `controllers/` → `services/` → `models/`:** Enforces clean separation of concerns where routes map endpoints, controllers handle HTTP req/res, services encapsulate business logic, and models define Mongoose schemas.
 - **`middleware/`:** Houses authentication, `express-validator` request validation, and error middleware.
 - **`config/` & `utils/`:** Houses MongoDB connection setup and reusable helpers.

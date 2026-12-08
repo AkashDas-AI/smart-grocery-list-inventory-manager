@@ -502,3 +502,36 @@
   - Await project owner instruction to begin **Phase 3 – Backend Setup**.
 - **Next Recommended Implementation Step:**
   - Begin **Phase 3 – Backend Setup** when authorized by Akash Das.
+
+---
+
+## 2026-12-08 — Phase 3 Task 1: Backend Foundation and Configuration
+
+- **Active Development Phase:** Phase 3 – Backend Setup (Task 1 — IN PROGRESS)
+- **Task Performed:**
+  - Created centralized environment configuration & validation module `server/src/config/env.js` (`validateEnv` + frozen `env` object validating `NODE_ENV`, `PORT`, `CLIENT_URL`, and reserving `MONGO_URI` for Phase 4).
+  - Separated Express app creation (`server/src/app.js`, exporting `createApp` and `app` without binding a port) from HTTP server startup (`server/src/server.js` with `EADDRINUSE`/`EACCES` error handling and `SIGINT`/`SIGTERM` graceful shutdown).
+  - Updated `docs/FOLDER_STRUCTURE.md`, `docs/SYSTEM_ARCHITECTURE.md`, and `docs/PROJECT_ROADMAP.md` (`Phase 3` -> `IN PROGRESS`).
+- **Files Created:**
+  - `server/src/config/env.js`
+  - `server/src/app.js`
+- **Files Modified:**
+  - `server/src/server.js`
+  - `docs/FOLDER_STRUCTURE.md`
+  - `docs/SYSTEM_ARCHITECTURE.md`
+  - `docs/PROJECT_ROADMAP.md`
+  - `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None (reused existing `express`, `cors`, `dotenv`, `helmet`, `nodemon`)
+- **Database or API Changes:** None (`GET /api/health` preserved; no MongoDB connection or new endpoints added)
+- **Git Commits Created (Backend):**
+  - `838b23d` — `feat(backend): establish backend application foundation`
+- **Tests Executed & Actual Results:**
+  - Independent `app.js` import & `validateEnv` checks — **PASSED** (`APP_TYPE: function HAS_LISTEN: function`, exited without listening; invalid `PORT`, `NODE_ENV`, and `CLIENT_URL` threw explicit errors).
+  - Backend production startup (`npm --prefix server start`) — **PASSED** (`Server running in development mode on port 5000`, `GET /api/health` `200 OK`).
+  - Backend dev startup (`npm run dev:server`) — **PASSED** (`[nodemon] 3.1.14`, `GET /api/health` `200 OK`).
+  - Root integrated `npm run dev` — **PASSED** (`FRONTEND: 200`, `BACKEND_HEALTH: 200`, `VITE_PROXY_HEALTH: 200`).
+- **Issues Discovered:** None
+- **Pending Tasks:**
+  - Await ChatGPT & project owner review of Phase 3 Task 1 before proceeding to **Phase 3 – Task 2**.
+- **Next Recommended Implementation Step:**
+  - Proceed to **Phase 3 – Task 2** (Security Middleware, Validation, and Centralized Error Handling) when authorized.

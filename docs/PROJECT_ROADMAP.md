@@ -12,7 +12,7 @@
 | :--- | :--- | :--- | :--- |
 | Phase 1 | Project Setup | COMPLETED | Documentation Initialization |
 | Phase 2 | Frontend Creation | COMPLETED | Phase 1 |
-| Phase 3 | Backend Setup | NOT STARTED | Phase 1 |
+| Phase 3 | Backend Setup | IN PROGRESS | Phase 1 |
 | Phase 4 | MongoDB Connection | Not Started | Phase 3 |
 | Phase 5 | Authentication | Not Started | Phase 2, Phase 3, Phase 4 |
 | Phase 6 | Grocery Item CRUD | Not Started | Phase 4, Phase 5 |
@@ -61,7 +61,7 @@
   - Design system, architecture, and execution records synchronized in `docs/`.
 
 ### Phase 3 – Backend Setup
-- **Status:** NOT STARTED
+- **Status:** IN PROGRESS (Task 1 — Backend Foundation and Configuration implemented; Task 2 security/error middleware pending)
 - **Dependencies:** Phase 1
 - **Objectives:**
   - Initialize the Node.js backend server.
