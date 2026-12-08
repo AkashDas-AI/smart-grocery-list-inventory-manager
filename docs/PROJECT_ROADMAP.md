@@ -1,0 +1,154 @@
+# Project Roadmap — 12-Phase Development Plan
+
+> **Project:** Smart Grocery List & Inventory Manager
+> **Author:** Akash Das
+> **Last Updated:** 2026-12-08
+
+---
+
+## Roadmap Status Summary
+
+| Phase | Name | Status | Dependencies |
+| :--- | :--- | :--- | :--- |
+| Phase 1 | Project Setup | Not Started | Documentation Initialization |
+| Phase 2 | Frontend Creation | Not Started | Phase 1 |
+| Phase 3 | Backend Setup | Not Started | Phase 1 |
+| Phase 4 | MongoDB Connection | Not Started | Phase 3 |
+| Phase 5 | Authentication | Not Started | Phase 2, Phase 3, Phase 4 |
+| Phase 6 | Grocery Item CRUD | Not Started | Phase 4, Phase 5 |
+| Phase 7 | Inventory Quantity Updates | Not Started | Phase 6 |
+| Phase 8 | Low-stock and Expiry Alerts | Not Started | Phase 6, Phase 7 |
+| Phase 9 | Dashboard and Filters | Not Started | Phase 6, Phase 7, Phase 8 |
+| Phase 10 | UI Polishing | Not Started | Phase 2–9 |
+| Phase 11 | Testing and Debugging | Not Started | Phase 1–10 |
+| Phase 12 | GitHub Upload and Documentation | Not Started | Phase 1–11 |
+
+> [!IMPORTANT]
+> A phase may only be marked **Completed** when its acceptance criteria have been implemented and verified.
+
+---
+
+## Phase Breakdown
+
+### Phase 1 – Project Setup
+- **Status:** Not Started
+- **Objectives:**
+  - Initialize the repository structure (e.g., `client/` and `server/` or equivalent separation).
+  - Configure Git (`.gitignore`), environment variable templates (`.env.example`), and base project metadata.
+- **Acceptance Criteria:**
+  - Clean folder structure created.
+  - `.gitignore` excludes `node_modules`, `.env`, and build artifacts.
+  - `docs/` updated with exact folder layout and setup instructions.
+
+### Phase 2 – Frontend Creation
+- **Status:** Not Started
+- **Dependencies:** Phase 1
+- **Objectives:**
+  - Initialize the React application.
+  - Set up routing, base layout, navigation shell, and folder structure (`components/`, `pages/`, `services/`, etc.).
+- **Acceptance Criteria:**
+  - React dev server starts cleanly without errors.
+  - Base routes and layout render properly.
+  - `FRONTEND_ARCHITECTURE.md` created and synchronized.
+
+### Phase 3 – Backend Setup
+- **Status:** Not Started
+- **Dependencies:** Phase 1
+- **Objectives:**
+  - Initialize the Node.js backend server.
+  - Configure middleware (JSON parsing, CORS, error handling) and health-check endpoint.
+- **Acceptance Criteria:**
+  - Backend server starts and responds to a health-check request.
+  - `BACKEND_ARCHITECTURE.md` and `API_DOCUMENTATION.md` created.
+
+### Phase 4 – MongoDB Connection
+- **Status:** Not Started
+- **Dependencies:** Phase 3
+- **Objectives:**
+  - Configure MongoDB connection using environment variables.
+  - Handle connection success, failure, and graceful error logging.
+- **Acceptance Criteria:**
+  - Backend connects reliably to MongoDB without hardcoding credentials.
+  - `DATABASE_DESIGN.md` updated with actual connection and ODM configuration.
+
+### Phase 5 – Authentication
+- **Status:** Not Started
+- **Dependencies:** Phase 2, Phase 3, Phase 4
+- **Objectives:**
+  - Implement user registration, login, password hashing, token issuance, and auth middleware.
+  - Implement frontend auth pages, protected routes, and session state.
+- **Acceptance Criteria:**
+  - Users can register, log in, and access protected endpoints.
+  - Unauthorized requests are rejected with `401`.
+  - `AUTHENTICATION_WORKFLOW.md` and `SECURITY_DOCUMENTATION.md` created and verified.
+
+### Phase 6 – Grocery Item CRUD
+- **Status:** Not Started
+- **Dependencies:** Phase 4, Phase 5
+- **Objectives:**
+  - Design and implement the Grocery Item schema/model.
+  - Build backend CRUD endpoints scoped to the authenticated user.
+  - Build frontend forms, item list, edit, and delete flows.
+- **Acceptance Criteria:**
+  - Authenticated users can create, read, update, and delete their own grocery items.
+  - Users cannot access or modify another user's items.
+
+### Phase 7 – Inventory Quantity Updates
+- **Status:** Not Started
+- **Dependencies:** Phase 6
+- **Objectives:**
+  - Implement dedicated quantity increment/decrement/restock workflows.
+  - Enforce non-negative quantity validation and consistent state updates in UI and DB.
+- **Acceptance Criteria:**
+  - Quantities update accurately in both frontend state and MongoDB.
+  - Invalid/negative quantity updates are prevented.
+
+### Phase 8 – Low-stock and Expiry Alerts
+- **Status:** Not Started
+- **Dependencies:** Phase 6, Phase 7
+- **Objectives:**
+  - Implement business logic to detect low-stock items (e.g., `quantity <= minThreshold`) and expiring/expired items (based on `expiryDate`).
+  - Surface clear alert badges, banners, or alert sections in the UI.
+- **Acceptance Criteria:**
+  - Low-stock, expiring soon, and expired states are accurately computed and displayed.
+  - Edge cases (missing expiry date, zero quantity, boundary dates) are handled.
+
+### Phase 9 – Dashboard and Filters
+- **Status:** Not Started
+- **Dependencies:** Phase 6, Phase 7, Phase 8
+- **Objectives:**
+  - Build an overview dashboard with inventory summary metrics.
+  - Implement search and multi-criteria filtering (category, stock status, expiry status, sorting).
+- **Acceptance Criteria:**
+  - Dashboard metrics match actual user inventory data.
+  - Search and filters work smoothly together without stale state.
+
+### Phase 10 – UI Polishing
+- **Status:** Not Started
+- **Dependencies:** Phase 2–9
+- **Objectives:**
+  - Refine visual hierarchy, spacing, typography, color contrast, and responsive layouts.
+  - Verify loading, empty, and error states across all views.
+- **Acceptance Criteria:**
+  - Consistent, responsive UI across mobile and desktop viewports.
+  - All interactive states provide clear user feedback.
+
+### Phase 11 – Testing and Debugging
+- **Status:** Not Started
+- **Dependencies:** Phase 1–10
+- **Objectives:**
+  - Execute unit, integration, API, authentication, and edge-case tests.
+  - Verify production builds and resolve discovered bugs.
+- **Acceptance Criteria:**
+  - All planned test suites and build checks pass.
+  - `TESTING_DOCUMENTATION.md` records commands, actual results, and bug fixes.
+
+### Phase 12 – GitHub Upload and Documentation
+- **Status:** Not Started
+- **Dependencies:** Phase 1–11
+- **Objectives:**
+  - Perform final documentation audit against the source code.
+  - Prepare `DEPLOYMENT_GUIDE.md` and `README.md` (if requested) and push the verified codebase to GitHub.
+- **Acceptance Criteria:**
+  - All `docs/` files match the final implementation.
+  - Repository is cleanly published to GitHub with no secrets committed.
