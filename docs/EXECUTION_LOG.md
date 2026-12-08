@@ -780,3 +780,35 @@
   - Authorize `49.47.155.51/32` in Atlas Network Access (or use standard non-SRV seedlist if local DNS blocks SRV) and re-run live Atlas ping + `/api/ready` `200` verification.
 - **Next Recommended Implementation Step:**
   - Approve adding `49.47.155.51/32` to Atlas Network Access (and/or standard connection string if DNS SRV remains blocked) to complete live Atlas verification.
+
+---
+
+## 2026-12-09 — Phase 4 Task 3 Completion: Atlas Network Access, DNS Resolution & Live Integration
+
+- **Active Development Phase:** Phase 4 – MongoDB Connection (Task 3 — Completed)
+- **Task Performed:**
+  - Added authorized IP `49.47.155.51/32` (`Smart Grocery List development environment`) to Atlas Network Access on `JobTrackerCluster` and verified status **Active** (without `0.0.0.0/0` or altering existing IP entries/users).
+  - Diagnosed local DNS `querySrv ECONNREFUSED`: Node's default `dns.getServers()` returned `['127.0.0.1']` while public DNS (`1.1.1.1` / `8.8.8.8`) resolved all 3 Atlas shard hosts and TXT options. Switched local `.env` `MONGO_URI` to the official Atlas non-SRV replica-set `mongodb://` template (preserving TLS, `replicaSet`, `authSource=admin`, and `smart_grocery_manager`) without changing system-wide DNS.
+  - Updated `validateMongoUri` in `server/src/config/env.js` to parse comma-separated multi-host `mongodb://` replica-set URIs cleanly.
+  - Executed full live MongoDB Atlas integration tests (`connectDB`, `admin().ping()`, `disconnectDB`, reconnect, `npm run dev`, `NODE_ENV=production`, and `SIGTERM` graceful shutdown).
+- **Files Created:** None
+- **Files Modified:**
+  - `server/src/config/env.js`
+  - `docs/SYSTEM_ARCHITECTURE.md`, `docs/PROJECT_ROADMAP.md`, `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None (live Atlas integration verified against existing `/api/ready`, `/api/v1/ready`, `/api/health`, `/api/v1/health`).
+- **Git Commits Created (Backend):**
+  - `b88ab55` — `fix(database): support multi-host standard mongodb URIs in env validation`
+- **Tests Executed & Actual Results (All Live Atlas Tests Passed):**
+  - `connectDB()` & `admin().ping()` — **PASSED** (`readyState: 1`, `DB_NAME: smart_grocery_manager`, `LIVE_ADMIN_PING: {"ok":1}`).
+  - `disconnectDB()` & reconnect `connectDB()` — **PASSED** (`AFTER_DISCONNECT_STATE: 0`, `LIVE_RECONNECT_READY_STATE: 1`).
+  - Integrated `npm run dev` — **PASSED** (`FE: 200`, `HEALTH: 200`, `V1_HEALTH: 200`, `READY: 200`, `V1_READY: 200`, `PROXY_READY: 200`).
+  - Production startup (`NODE_ENV=production`) — **PASSED** (`MongoDB connected`, `Server running in production mode on port 5000`, `PROD_HEALTH: 200`, `PROD_READY: 200`).
+  - Graceful `shutdown('SIGTERM')` — **PASSED** (`BEFORE_SHUTDOWN_READY_STATE: 1`, `HTTP server closed.`, `MongoDB disconnected cleanly.`).
+  - `git check-ignore -v .env` — **PASSED** (`.gitignore:15:.env`, `.env` untracked).
+- **Issues Discovered & Resolved:**
+  - `new URL()` rejected multi-host `mongodb://host1,host2,host3/...` URIs — resolved in `server/src/config/env.js`.
+- **Pending Tasks:**
+  - Await ChatGPT & project owner review of Phase 4 Task 3 before proceeding to **Phase 4 – Task 4** (Mongoose Schemas, Indexes & Seed Data).
+- **Next Recommended Implementation Step:**
+  - Proceed to **Phase 4 – Task 4** (Six-Collection Mongoose Schemas, Indexes & Seed Data) when authorized.

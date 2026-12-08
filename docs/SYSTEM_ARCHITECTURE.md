@@ -126,7 +126,7 @@ flowchart TD
 ## 6. Implemented Database Connection Foundation (Phase 4 – Task 1)
 
 - **Environment Validation (`server/src/config/env.js`):**
-  - `validateMongoUri(uri)` validates `mongodb://` or `mongodb+srv://` URIs via `URL` parsing without ever exposing the URI or credentials in error messages or logs.
+  - `validateMongoUri(uri)` validates both `mongodb+srv://` and multi-host standard `mongodb://` replica-set URIs (used when local DNS blocks SRV lookups) without ever exposing the URI or credentials in error messages or logs.
 - **Database Connection Module (`server/src/config/database.js`):**
   - Uses `mongoose` (`^9.13.3`) and does **not** auto-connect on import.
   - Exports `connectDB(uri)` (deduplicates concurrent calls via `pendingConnection`, skips if `readyState === 1`, and sanitizes error messages without exposing credentials), `disconnectDB()`, and `getConnectionState()`.
