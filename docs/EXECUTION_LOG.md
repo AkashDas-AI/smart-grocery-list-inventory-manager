@@ -682,3 +682,38 @@
   - Configure local `.env` with `MONGO_URI` for live Atlas verification and proceed to **Phase 4 – Task 2** upon review.
 - **Next Recommended Implementation Step:**
   - Await ChatGPT & project owner review of Phase 4 Task 1, then configure `.env` / proceed to **Phase 4 – Task 2**.
+
+---
+
+## 2026-12-09 — Phase 4 Task 2: Database Lifecycle and Server Integration
+
+- **Active Development Phase:** Phase 4 – MongoDB Connection (Task 2 — IN PROGRESS)
+- **Task Performed:**
+  - Added `getReadiness` to `server/src/controllers/healthController.js` and created `server/src/routes/readyRoutes.js` mounted at `/api/ready` and `/api/v1/ready` (returning `200` when `readyState === 1`, `503` otherwise, with zero credential exposure).
+  - Updated `server/src/server.js` with `startServer()` (strict `MONGO_URI` + `connectDB()` requirement in production; degraded-mode warning in development) and `shutdown()` (`SIGINT`/`SIGTERM` HTTP close + `disconnectDB()`).
+  - Updated `docs/SYSTEM_ARCHITECTURE.md` and `docs/PROJECT_ROADMAP.md` (`Phase 4` remains `IN PROGRESS`).
+- **Files Created:**
+  - `server/src/routes/readyRoutes.js`
+- **Files Modified:**
+  - `server/src/controllers/healthController.js`
+  - `server/src/routes/index.js`, `server/src/routes/v1/index.js`
+  - `server/src/server.js`
+  - `docs/SYSTEM_ARCHITECTURE.md`, `docs/PROJECT_ROADMAP.md`, `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:**
+  - Added `GET /api/ready` and `GET /api/v1/ready` readiness endpoints; preserved `GET /api/health` and `GET /api/v1/health` liveness contracts.
+- **Git Commits Created (Backend):**
+  - `237193b` — `feat(database): integrate database lifecycle and readiness endpoints`
+- **Tests Executed & Actual Results:**
+  - Independent `app.js` import — **PASSED** (`APP_IMPORT: function`, `readyState: 0`).
+  - Production without `MONGO_URI` (`NODE_ENV=production`) — **PASSED** (`Startup aborted: MONGO_URI is required in production mode.`, `PROD_NO_URI_EXIT: 1`).
+  - Production with unreachable DB — **PASSED** (`Startup aborted: Database connection failed (MongooseServerSelectionError)...`, `PROD_BAD_DB_EXIT: 1`).
+  - Integrated `npm run dev` (degraded dev mode) — **PASSED** (`FE: 200`, `H1: 200`, `H2: 200`, `PX_H: 200`, `/api/ready`: `503`, `/api/v1/ready`: `503`, Vite proxy `/api/ready`: `503`).
+  - Isolated readiness `200` & `shutdown('SIGTERM')` check (with simulated `readyState: 1`) — **PASSED** (`READY_200: 200`, `V1_READY_200: 200`, `HTTP server closed.`, `DISCONNECT_CALLED: true`).
+  - Live MongoDB Atlas connection & ping — **Unavailable / Not tested** (no `.env` / `MONGO_URI` present in the workspace environment).
+- **Issues Discovered:**
+  - Live Atlas ping could not be executed because `.env` is not present in the workspace.
+- **Pending Tasks:**
+  - Verify live Atlas connection & ping once `.env` is available, and proceed to **Phase 4 – Task 3** (Mongoose Schemas & Indexes) when authorized.
+- **Next Recommended Implementation Step:**
+  - Await ChatGPT & project owner review of Phase 4 Task 2 before proceeding to **Phase 4 – Task 3**.
