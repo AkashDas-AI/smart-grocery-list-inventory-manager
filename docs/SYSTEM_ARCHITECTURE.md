@@ -85,6 +85,12 @@ flowchart TD
 - **Inventory Feature Structure (`client/src/features/inventory/`):**
   - `data/inventoryDemoData.js`: Temporary user-specific stock dataset (`DEMO_INVENTORY_ITEMS` referencing `productId` and `userId`, with `quantity`, `minimumStock`, `storageLocation`, `purchasePrice`, `expiryDate`).
   - `components/`: `InventorySummaryStrip.jsx` and `InventoryList.jsx` (responsive `md+` table and mobile card list with distinct Normal Stock, Low Stock, Expiring Soon, and Expired badges).
+- **Shopping Lists Feature Structure (`client/src/features/shopping-list/`):**
+  - `data/shoppingListDemoData.js`: Temporary user-owned shopping lists (`DEMO_SHOPPING_LISTS`) with item quantities, estimated prices, and purchased flags.
+  - `components/`: `ShoppingListSummary.jsx`, `ShoppingListCards.jsx`, `ShoppingListDetail.jsx` (interactive local-only completion toggle + presentation-only Add Item preview), and `AddShoppingListModal.jsx` (accessible `Modal` validation preview).
+- **Alerts Feature Structure (`client/src/features/alerts/`):**
+  - `data/alertsDemoData.js`: Temporary illustrative `Notification` records (`DEMO_ALERTS`) across `Low Stock`, `Expiring Soon`, and `Expired Items`.
+  - `components/`: `AlertsSummaryStrip.jsx`, `AlertFilterBar.jsx` (category filter tabs + search + clear), and `AlertList.jsx`.
 
 ---
 

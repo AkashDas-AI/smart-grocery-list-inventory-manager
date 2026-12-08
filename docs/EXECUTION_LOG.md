@@ -353,3 +353,42 @@
   - Await project owner review of Phase 2 Task 4 before proceeding to **Phase 2 – Task 5**.
 - **Next Recommended Implementation Step:**
   - Proceed to **Phase 2 – Task 5** (Shopping-List and Alerts Interfaces) when authorized by Akash Das.
+
+---
+
+## 2026-12-08 — Phase 2 Task 5: Shopping Lists and Alerts Interfaces
+
+- **Active Development Phase:** Phase 2 – Frontend Creation (Task 5 — IN PROGRESS)
+- **Task Performed:**
+  - Implemented the **Shopping Lists** feature (`client/src/features/shopping-list/data/shoppingListDemoData.js`, `ShoppingListSummary.jsx`, `ShoppingListCards.jsx`, `ShoppingListDetail.jsx`, `AddShoppingListModal.jsx`, `ShoppingListsPage.jsx`) with summary stats, selectable list cards with progress bars and estimated totals, interactive local-only item completion toggles, presentation-only Add Item form, and accessible Add Shopping List validation modal.
+  - Implemented the **Alerts** feature (`client/src/features/alerts/data/alertsDemoData.js`, `AlertsSummaryStrip.jsx`, `AlertFilterBar.jsx`, `AlertList.jsx`, `AlertsPage.jsx`) covering `Low Stock`, `Expiring Soon`, and `Expired Items` with summary counts, category filter tabs, product search, clear filters, and empty state.
+  - Updated `docs/SYSTEM_ARCHITECTURE.md`; kept `docs/PROJECT_ROADMAP.md` at `Phase 2` `IN PROGRESS`.
+- **Files Created:**
+  - `client/src/features/shopping-list/data/shoppingListDemoData.js`
+  - `client/src/features/shopping-list/components/ShoppingListSummary.jsx`, `ShoppingListCards.jsx`, `ShoppingListDetail.jsx`, `AddShoppingListModal.jsx`, `index.js`
+  - `client/src/features/alerts/data/alertsDemoData.js`
+  - `client/src/features/alerts/components/AlertsSummaryStrip.jsx`, `AlertFilterBar.jsx`, `AlertList.jsx`, `index.js`
+- **Files Modified:**
+  - `client/src/pages/ShoppingListsPage.jsx`
+  - `client/src/pages/AlertsPage.jsx`
+  - `docs/SYSTEM_ARCHITECTURE.md`
+  - `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None (backend `/api/health` regression-verified)
+- **Git Commits Created (Frontend):**
+  - `fd7ec8b` — `feat(shopping-list): build shopping list management interface`
+  - `d884b14` — `feat(alerts): build inventory alerts interface`
+- **Tests Executed & Actual Results:**
+  - `npm run build` — **PASSED** (`vite v6.4.6`, `2080 modules transformed`, CSS `26.95 kB`, JS `752.81 kB`, built in `6.96s`).
+  - `npm run dev` + backend probe (`GET http://127.0.0.1:5000/api/health`) — **PASSED** (`200 OK` `{"success":true,"message":"Smart Grocery List API is running"}`).
+  - Live Chrome Browser Verification (`http://localhost:5173/shopping-lists` and `/alerts`):
+    - `/shopping-lists` Desktop (`1280×800`): 3 summary cards (`3`, `4`, `$51.14`), 3 list cards, detail switching (`Weekend Brunch Prep`), item completion toggle (`Pending` -> `Purchased`, progress `2/3` -> `3/3` `Completed`, summary `Pending Items` `4` -> `3`), inline Add Item validation & preview notice, and `Create Shopping List (Preview)` modal (`Tab` focus trap, required validation, `Escape` close + focus restoration) all passed.
+    - `/alerts` Desktop (`1280×800`): 4 summary cards (`6`, `2`, `2`, `2`), category filters (`Low Stock` = 2, `Expiring Soon` = 2, `Expired Items` = 2), search `"zzzz"` empty state, and `"Clear Active Filters"` restoring all 6 alerts all passed.
+    - Tablet (`768×1024`) & Mobile (`375×812`): Zero horizontal overflow on both routes (`scrollWidth === innerWidth`).
+    - Console: 1 expected error from Phase 1 empty `reducer: {}` in `store.js`; 0 warnings.
+- **Issues Discovered:**
+  - Pre-existing Redux `combineReducers` empty-reducer console error in `client/src/store/store.js` remains for Task 6 consolidation.
+- **Pending Tasks:**
+  - Await project owner review of Phase 2 Task 5 before proceeding to **Phase 2 – Task 6** (Frontend State and Architecture Consolidation).
+- **Next Recommended Implementation Step:**
+  - Proceed to **Phase 2 – Task 6** (Frontend State and Architecture Consolidation) when authorized by Akash Das.
