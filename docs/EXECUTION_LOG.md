@@ -239,3 +239,41 @@
   - Await project owner approval to proceed to **Phase 2 – Task 2**.
 - **Next Recommended Implementation Step:**
   - Proceed to **Phase 2 – Task 2** (Application Layout, Navigation, and Routing) when authorized.
+
+---
+
+## 2026-12-08 — Phase 2 Task 2: Application Layout, Navigation, and Routing
+
+- **Active Development Phase:** Phase 2 – Frontend Creation (Task 2 — IN PROGRESS)
+- **Task Performed:**
+  - Built the shared application shell under `client/src/layouts/`: `navConfig.js`, `Sidebar.jsx` (`SidebarBrand`, `SidebarNav`, `Sidebar`), `MobileDrawer.jsx`, `TopHeader.jsx`, and `AppLayout.jsx`.
+  - Created intentional placeholder pages (`DashboardPage.jsx`, `GroceryCataloguePage.jsx`, `InventoryPage.jsx`, `ShoppingListsPage.jsx`, `AlertsPage.jsx`, `PlaceholderView.jsx`) and `NotFoundPage.jsx` under `client/src/pages/`.
+  - Updated `client/src/App.jsx` so `/` redirects to `/dashboard`, primary routes render inside `AppLayout`, `/design-system` remains accessible as a temporary showcase, and `*` renders `NotFoundPage`.
+  - Added original SVG favicon `client/public/favicon.svg` linked in `client/index.html`, eliminating the `/favicon.ico` 404.
+  - Updated `docs/SYSTEM_ARCHITECTURE.md` and `docs/FRONTEND_DESIGN_SYSTEM.md`.
+- **Files Created:**
+  - `client/public/favicon.svg`
+  - `client/src/layouts/navConfig.js`, `Sidebar.jsx`, `MobileDrawer.jsx`, `TopHeader.jsx`, `AppLayout.jsx`
+  - `client/src/pages/PlaceholderView.jsx`, `DashboardPage.jsx`, `GroceryCataloguePage.jsx`, `InventoryPage.jsx`, `ShoppingListsPage.jsx`, `AlertsPage.jsx`, `NotFoundPage.jsx`
+- **Files Modified:**
+  - `client/index.html`
+  - `client/src/App.jsx`
+  - `docs/SYSTEM_ARCHITECTURE.md`
+  - `docs/FRONTEND_DESIGN_SYSTEM.md`
+  - `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None (backend `/api/health` regression-verified)
+- **Git Commits Created (Frontend):**
+  - `e028b80` — `feat(frontend): build responsive application layout and navigation`
+- **Tests Executed & Actual Results:**
+  - `npm run build` — **PASSED** (`vite v6.4.6`, `1640 modules transformed`, CSS `23.25 kB`, JS `309.48 kB`, built in `3.75s`).
+  - `npm run dev` + backend probe (`GET http://127.0.0.1:5000/api/health`) — **PASSED** (`200 OK` `{"success":true,"message":"Smart Grocery List API is running"}`).
+  - Live Chrome Browser Verification (`http://localhost:5173/`):
+    - Desktop (`1280x800`): `/` redirected to `/dashboard`; sidebar and all 5 links visible with `aria-current="page"` active states; Back/Forward navigation, direct `/inventory`, and `/unknown-route` 404 -> `"Back to Dashboard"` all passed; zero horizontal overflow; `/favicon.svg` returned HTTP `200`.
+    - Tablet (`768x1024`) & Mobile (`375x812`): desktop sidebar hidden, hamburger visible, zero horizontal overflow; `MobileDrawer` passed initial focus placement, `Tab`/`Shift+Tab` focus trap, inside-click non-dismissal, `Escape` & backdrop dismissal, `document.body.style.overflow` scroll lock/restore, focus restoration to hamburger trigger, and auto-close on link click.
+    - Console: expected Redux empty-reducer message from Phase 1 `store.js` (to be resolved when slices are added in later phases); no `/favicon.ico` 404.
+- **Issues Discovered:** None (Redux empty-store message in `store.js` intentionally deferred until feature/auth slices are added).
+- **Pending Tasks:**
+  - Await project owner review of Phase 2 Task 2 before proceeding to **Phase 2 – Task 3**.
+- **Next Recommended Implementation Step:**
+  - Proceed to **Phase 2 – Task 3** (Dashboard Interface) when authorized by Akash Das.

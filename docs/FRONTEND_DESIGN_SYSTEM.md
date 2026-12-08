@@ -93,5 +93,15 @@ The interface uses a clean, calm **Fresh Pantry** aesthetic built around a deep 
 
 - **Keyboard Focus:** Interactive elements use `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2`.
 - **Form Semantics:** Every `Input` and `Select` associates `<label htmlFor>` with its control and links error/hint text via `aria-describedby`.
-- **Iconography:** Decorative Lucide icons use `aria-hidden="true"`; icon-only buttons (e.g., modal close) provide explicit `aria-label`.
+- **Iconography:** Decorative Lucide icons use `aria-hidden="true"`; icon-only buttons (e.g., modal close, mobile menu trigger) provide explicit `aria-label`.
 - **Mobile-First Responsive Grids:** Grids scale from single-column on mobile (`grid-cols-1`) to multi-column on `sm:`, `md:`, and `lg:` breakpoints.
+
+---
+
+## 6. Application Shell & Layout Conventions (`client/src/layouts/`)
+
+- **`AppLayout.jsx`:** Wraps all primary routes via `<Outlet />`, managing local `isMobileNavOpen` state and `menuButtonRef` without polluting global Redux state.
+- **`Sidebar.jsx` & `navConfig.js`:** Centralized route definitions (`NAV_ITEMS`, `getRouteMeta`) drive the fixed desktop sidebar (`hidden lg:flex lg:w-64`), mobile drawer, and `TopHeader` title/subtitle. Active links use `NavLink` (`aria-current="page"` and `bg-primary-50 text-primary-800 border-primary-200`).
+- **`MobileDrawer.jsx`:** Accessible `< lg` slide-over drawer (`role="dialog"`, `aria-modal="true"`, `Tab`/`Shift+Tab` focus trap, `Escape` & backdrop dismissal, `document.body.style.overflow = 'hidden'`, focus restoration to hamburger trigger, and auto-close on navigation).
+- **`TopHeader.jsx`:** Displays route-derived title/subtitle, non-functional notifications placeholder button, and illustrative `Guest Preview` profile pill.
+- **Redux Store Note:** `client/src/store/store.js` intentionally remains `configureStore({ reducer: {} })` until feature/auth slices are introduced in later phases; the resulting `combineReducers` console message will resolve automatically when the first slice is registered.

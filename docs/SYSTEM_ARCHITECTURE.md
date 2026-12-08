@@ -62,6 +62,23 @@ flowchart TD
 
 ---
 
-## 4. Architecture Evolution Policy
+## 4. Implemented Frontend Layout & Route Hierarchy (Phase 2)
 
-This document currently describes the **planned** architecture. Once Phases 1–5 are implemented, concrete folder paths, middleware names, route prefixes, and actual sequence flows will be documented here and in dedicated `FRONTEND_ARCHITECTURE.md`, `BACKEND_ARCHITECTURE.md`, `API_DOCUMENTATION.md`, and `AUTHENTICATION_WORKFLOW.md` files.
+- **Shell (`client/src/layouts/AppLayout.jsx`):**
+  - Desktop (`lg+`): Fixed `w-64` `Sidebar` on the left (`SidebarBrand` + `SidebarNav` using React Router `NavLink`), sticky `TopHeader`, and scrollable main content (`<main>` with `max-w-6xl` and `<Outlet />`).
+  - Tablet/Mobile (`< lg`): Collapsible `MobileDrawer` triggered by the `TopHeader` hamburger button, with focus trapping, `Escape`/backdrop dismissal, body scroll locking, and focus restoration.
+- **Route Hierarchy (`client/src/App.jsx`):**
+  - `/` → redirects to `/dashboard`
+  - `/dashboard` → `DashboardPage` (placeholder)
+  - `/grocery` → `GroceryCataloguePage` (placeholder)
+  - `/inventory` → `InventoryPage` (placeholder)
+  - `/shopping-lists` → `ShoppingListsPage` (placeholder)
+  - `/alerts` → `AlertsPage` (placeholder)
+  - `/design-system` → `DesignSystemPreview` (temporary Task 1 showcase)
+  - `*` → `NotFoundPage`
+
+---
+
+## 5. Architecture Evolution Policy
+
+This document describes the approved architecture alongside implemented Phase 1–2 foundations. Once Phases 3–9 are implemented, concrete backend folder paths, middleware names, route prefixes, and actual sequence flows will be documented here and in dedicated `FRONTEND_ARCHITECTURE.md`, `BACKEND_ARCHITECTURE.md`, `API_DOCUMENTATION.md`, and `AUTHENTICATION_WORKFLOW.md` files.
