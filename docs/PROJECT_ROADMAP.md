@@ -109,15 +109,16 @@
   - Authentication workflow, security decisions, and live Atlas E2E evidence documented in `EXECUTION_LOG.md` and `SYSTEM_ARCHITECTURE.md`.
 
 ### Phase 6 – Grocery Item CRUD
-- **Status:** IN PROGRESS (Tasks 1–2 implemented & live Atlas E2E verified; awaiting formal Phase 6 closure)
+- **Status:** IN PROGRESS (Tasks 1–3 implemented & verified; awaiting formal Phase 6 closure)
 - **Dependencies:** Phase 4, Phase 5
 - **Objectives:**
   - Design and implement the Grocery Item schema/model.
   - Build backend CRUD endpoints scoped to authenticated users (shared catalogue).
-  - Build frontend forms, item list, edit, delete, and pagination flows.
+  - Build frontend forms, item list, edit, delete, search/filter, and pagination flows.
 - **Task Status:**
   - Task 1: `GroceryItem` Model & `/api/v1/grocery-items` Backend CRUD API (`COMPLETED`)
   - Task 2: Frontend Grocery Catalogue Integration & CRUD (`COMPLETED`)
+  - Task 3: Search/Filter UX & Integration Consolidation (`COMPLETED`)
 - **Acceptance Criteria:**
   - Authenticated users can create, read, update, and delete their own grocery items.
   - Users cannot access or modify another user's items.

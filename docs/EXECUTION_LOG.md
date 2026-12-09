@@ -1061,3 +1061,21 @@
   - Temporary test user (`CLEANUP_USERS:1`) and test items cleaned up from MongoDB Atlas.
 - **Next Recommended Implementation Step:**
   - Review Phase 6 Task 2 deliverables and authorize formal Phase 6 closure or Task 3 when ready.
+
+---
+
+## 2026-12-09 — Phase 6 Task 3: Search/Filter UX and Integration Consolidation
+
+- **Summary:** Audited and consolidated the grocery catalogue search, category filtering, pagination, and Redux request-lifecycle behavior, added controlled automated integration tests (`node --test`), and verified the frontend production build.
+- **Consolidation Changes:**
+  - `client/src/services/apiClient.js` — Guarded `import.meta.env?.VITE_API_BASE_URL` and added explicit `.js` ESM extension on `tokenStorage.js` for Node test compatibility.
+  - `client/src/services/groceryService.js` — Forwarded optional `AbortSignal` (`{ signal }`) on `GET /v1/grocery-items`.
+  - `client/src/store/slices/grocerySlice.js` — Added `activeFetchRequestId` request-race guard so stale async search/filter responses cannot overwrite newer results, and ignored `action.meta.aborted` rejections.
+  - `client/src/pages/GroceryCataloguePage.jsx` — Prevented redundant debounce page resets on whitespace-only/unchanged search input, aborted superseded in-flight fetch thunks on `useEffect` cleanup, added accessible active filter badges with individual dismiss controls, and added `aria-busy` transition feedback during page/filter reloads.
+  - `client/tests/groceryIntegration.test.mjs` — Added 5 controlled code-level tests using Node's built-in `node:test` and mocked `apiClient` adapter (no new dependencies).
+- **Automated Verification Results:**
+  - `node --test client/tests/groceryIntegration.test.mjs`: **PASSED** (`5/5` tests passed: query param trimming/blank omission, CRUD endpoint unwrapping, stale async response race rejection, aborted request handling, and fetch failure/CRUD/mutation-error clearing).
+  - `npm run build`: **PASSED** (`vite v6.4.6`, `✓ 2157 modules transformed`, `0` large-chunk warnings, `✓ built in 6.37s`).
+  - Live browser/Atlas re-verification of the consolidated active-filter pills and aborted request UI behavior is deferred to the project owner per Task 3 boundaries.
+- **Next Recommended Implementation Step:**
+  - Perform Phase 6 Task 4 (Final Audit and Formal Closure) when authorized.
