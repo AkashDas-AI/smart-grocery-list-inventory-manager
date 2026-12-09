@@ -81,7 +81,7 @@ export const INVENTORY_PRESET_OPTIONS = Object.freeze([
     value: 'highValuePerishables',
     label: 'High-Value Perishables',
     description:
-      'Items tagged perishable with total purchase price of $150 or more.',
+      'Items tagged perishable with total purchase price of ₹150 or more.',
   },
 ]);
 

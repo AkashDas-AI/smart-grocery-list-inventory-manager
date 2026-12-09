@@ -316,7 +316,7 @@ export function InventoryFormModal({
             disabled={isSubmitting}
           />
           <Input
-            label="Total Purchase Price ($)"
+            label="Total Purchase Price (₹)"
             type="number"
             min="0"
             max={String(MAX_PURCHASE_PRICE)}

@@ -1347,3 +1347,20 @@
   - `e2f2d6dfb27fd84487611311382bbe2bb365fa31` — `feat(dashboard): integrate live dashboard summary and URL-synced inventory filters`
 - **Next Recommended Implementation Step:**
   - Review Phase 9 Task 3 deliverables and perform owner verification before formal Phase 9 closure.
+
+---
+
+## 2026-12-09 — Phase 9 Currency Display Correction (INR)
+
+- **Summary:** Standardized all application currency presentation to Indian Rupees (`INR`, `₹`, `en-IN` locale with Indian digit grouping) without altering MongoDB schemas, stored numeric values, or API contracts.
+- **Root Cause:** `client/src/utils/formatters.js` (`formatCurrency`) previously formatted numbers using a hardcoded `$` prefix (`$${numericValue.toFixed(2)}`, `'$0.00'`), while `InventoryFormModal.jsx` and `inventory/constants.js` contained hardcoded `$` labels (`Total Purchase Price ($)` and `$150 or more`).
+- **Files Changed:**
+  - `client/src/utils/formatters.js` — Replaced hardcoded USD formatting with `new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 })`, safely handling `null`, `undefined`, `''`, and non-numeric inputs (`₹0.00`).
+  - `client/src/features/inventory/components/InventoryFormModal.jsx` — Updated field label to `Total Purchase Price (₹)`.
+  - `client/src/features/inventory/constants.js` — Updated `High-Value Perishables` preset description to `₹150 or more`.
+  - `client/tests/formatters.test.mjs` — Added focused unit tests for `150000` (`₹1,50,000.00`), `0`, decimals, `null`/`undefined`/non-numeric safety, and preset label currency check.
+- **Automated Test & Build Results:**
+  - `node --test client/tests/formatters.test.mjs client/tests/dashboardIntegration.test.mjs client/tests/inventoryFilters.test.mjs client/tests/inventoryIntegration.test.mjs client/tests/groceryIntegration.test.mjs client/tests/alertsIntegration.test.mjs`: **PASSED** (`21/21` tests passed).
+  - `npm run build`: **PASSED** (`vite v6.4.6`, `✓ 2166 modules transformed`, `0` large-chunk warnings, `✓ built in 9.47s`).
+- **Next Recommended Implementation Step:**
+  - Owner manual verification of Phase 9 currency & UI before formal Phase 9 closure.
