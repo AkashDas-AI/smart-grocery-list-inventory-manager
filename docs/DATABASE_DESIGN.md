@@ -94,6 +94,7 @@ The application uses **MongoDB Atlas** with **Mongoose** as its ODM. The databas
   - Compound index on `{ userId: 1, expiryDate: 1 }` (supports Phase 8 expiry alert queries).
   - Compound index on `{ userId: 1, storageLocation: 1 }` (supports storage-location filtering).
   - Index on `{ productId: 1 }` (supports `GroceryItem` deletion referential-integrity checks).
+- **Query & Aggregation Engine (Phase 9 Task 1):** `GET /api/v1/inventory` uses a user-scoped `$match` (`userId`), `$lookup` into `groceryitems`, and `$facet` to compute global per-user summary counts (`totalItems`, `lowStockCount`, `expiringSoonCount`, `expiredCount`) alongside filtered/sorted/paginated items without duplicating catalogue fields or adding redundant write-heavy indexes.
 
 ---
 

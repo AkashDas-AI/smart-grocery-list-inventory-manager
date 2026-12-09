@@ -18,7 +18,7 @@
 | Phase 6 | Grocery Item CRUD | COMPLETED | Phase 4, Phase 5 |
 | Phase 7 | Inventory Quantity Updates | COMPLETED | Phase 6 |
 | Phase 8 | Low-stock and Expiry Alerts | COMPLETED | Phase 6, Phase 7 |
-| Phase 9 | Dashboard and Filters | Not Started | Phase 6, Phase 7, Phase 8 |
+| Phase 9 | Dashboard and Filters | IN PROGRESS | Phase 6, Phase 7, Phase 8 |
 | Phase 10 | UI Polishing | Not Started | Phase 2–9 |
 | Phase 11 | Testing and Debugging | Not Started | Phase 1–10 |
 | Phase 12 | GitHub Upload and Documentation | Not Started | Phase 1–11 |
@@ -154,11 +154,15 @@
   - Edge cases (missing expiry date, zero `minimumStock`, UTC date boundaries, read/dismiss lifecycle, and inventory deletion cleanup) are handled and owner-verified.
 
 ### Phase 9 – Dashboard and Filters
-- **Status:** Not Started
+- **Status:** IN PROGRESS (Task 1 implemented & controlled-tested; Tasks 2–3 pending)
 - **Dependencies:** Phase 6, Phase 7, Phase 8
 - **Objectives:**
-  - Build an overview dashboard with inventory summary metrics.
-  - Implement search and multi-criteria filtering (category, stock status, expiry status, sorting).
+  - Implement unified backend inventory search, filtering, smart presets, sorting, and aggregation summary counts (Task 1).
+  - Build dashboard analytics API and frontend dashboard/filter integration (Tasks 2–3).
+- **Task Status:**
+  - Task 1: Backend Inventory Filtering & Query Engine (`COMPLETED`)
+  - Task 2: Dashboard Analytics Backend API (`NOT STARTED`)
+  - Task 3: Frontend Dashboard & Filter Integration (`NOT STARTED`)
 - **Acceptance Criteria:**
   - Dashboard metrics match actual user inventory data.
   - Search and filters work smoothly together without stale state.

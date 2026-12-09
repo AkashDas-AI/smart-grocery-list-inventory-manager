@@ -1286,3 +1286,26 @@
 - **Phase Status:**
   - **Phase 8 – Low-stock and Expiry Alerts:** `COMPLETED`
   - **Phase 9 – Dashboard and Filters:** `Not Started`
+
+---
+
+## 2026-12-09 — Phase 9 Task 1: Backend Inventory Filtering and Query Engine
+
+- **Summary:** Enhanced `GET /api/v1/inventory` with a unified, user-scoped MongoDB aggregation query engine (`$match` -> `$lookup` -> `$facet`) supporting search, storage-location/category/multi-tag/alert filters, smart presets, strict allowlisted sorting, pagination, and global per-user summary counts.
+- **Files Created & Modified:**
+  - `server/src/services/inventoryQueryService.js` — `queryUserInventory`, `buildInventoryAggregationPipeline`, `buildInventoryFilterMatch`, `resolveInventorySort`, `normalizeTagsQuery`, `escapeRegex`, and `getUtcDateBoundaries`.
+  - `server/src/middleware/inventoryValidators.js` — `ALLOWED_INVENTORY_QUERY_PARAMS` (`search`, `location`, `category`, `tags`, `alert`, `preset`, `sort`, `page`, `limit`), rejecting unknown params (including `userId`) and invalid values with `400`.
+  - `server/src/controllers/inventoryController.js` — Updated `listInventoryItems` to execute `queryUserInventory` and return `{ items, pagination, summary }` (`formatInventoryItem` also supports `productDoc` and includes `tags`).
+  - `server/tests/inventoryQueryEngine.test.mjs` & `inventoryFoundation.test.mjs` — Controlled automated tests with in-memory MongoDB aggregation evaluation.
+- **Query, Preset, and Aggregation Decisions:**
+  - **UTC Boundaries:** `expired` (`expiryDate < todayUtcStart`), `expiringSoon` (`todayUtcStart <= expiryDate < todayUtcStart + 4 days`), `lowStock` (`quantity <= minimumStock`), excluding `expiryDate: null` from expiry alerts.
+  - **Smart Presets:** `cookTonight` (`expiringSoon` + `Produce`/`Dairy`/`Protein & Meat`, default sort `expiryDate` asc), `quickRestock` (`lowStock` OR `expired`, default sort `category` asc then `name` asc), `highValuePerishables` (`perishable` tag + `purchasePrice >= 150`). Combined with ordinary filters via logical AND; explicit `sort` overrides preset default sort.
+  - **Indexes:** Existing `{ userId: 1, expiryDate: 1 }` and `{ userId: 1, storageLocation: 1 }` indexes cover user-scoped `$match` and expiry/location queries without adding redundant indexes.
+- **Controlled Automated Test Results:**
+  - `node --test server/tests/inventoryQueryEngine.test.mjs server/tests/inventoryFoundation.test.mjs server/tests/inventoryTransactions.test.mjs server/tests/alertService.test.mjs server/tests/alertApi.test.mjs`: **PASSED** (`12/12` backend tests passed).
+  - `node --test client/tests/alertsIntegration.test.mjs client/tests/inventoryIntegration.test.mjs client/tests/groceryIntegration.test.mjs`: **PASSED** (`12/12` frontend regression tests passed).
+  - **Limitation:** Live MongoDB Atlas `$lookup`/`$facet` execution remains for manual owner verification; dashboard analytics endpoints and frontend filter UI are deferred to Phase 9 Tasks 2–3.
+- **Implementation Commit:**
+  - `01546ab39ad58d9a535f13a84e3cae082c6aa2c4` — `feat(inventory): implement filtering, presets, sorting, and aggregation query engine`
+- **Next Recommended Implementation Step:**
+  - Review Phase 9 Task 1 deliverables and authorize Phase 9 Task 2 when ready.
