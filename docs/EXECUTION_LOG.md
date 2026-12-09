@@ -1364,3 +1364,22 @@
   - `npm run build`: **PASSED** (`vite v6.4.6`, `✓ 2166 modules transformed`, `0` large-chunk warnings, `✓ built in 9.47s`).
 - **Next Recommended Implementation Step:**
   - Owner manual verification of Phase 9 currency & UI before formal Phase 9 closure.
+
+---
+
+## 2026-12-09 — Phase 9 Formal Closure: Dashboard and Filters
+
+- **Scope Completed:**
+  - **Task 1 — Backend Inventory Filtering and Query Engine (`01546ab`, docs `05e5663`):** Implemented unified user-scoped `GET /api/v1/inventory` filtering, search (including barcode), storage location, category, tags, alert status filters, smart presets, sorting, pagination, and dashboard-compatible summary counts.
+  - **Task 2 — Dashboard Data Integration (`3e9fb26`, docs `18ee538`):** Implemented user-scoped `GET /api/v1/dashboard/summary` returning inventory totals, category distribution, storage breakdown, active alert summaries, and recent activity.
+  - **Task 3 — Frontend Dashboard and Filters (`e2f2d6d`, docs `13cb75f`):** Connected the Dashboard to live backend data and synchronized Inventory search, filters, smart presets, and sorting with URL query parameters.
+  - **Currency Display Correction (INR) (`acc43c3e3b9172466c61424a942c0416aadb6763`):** Standardized all frontend monetary displays, chart tooltips, and purchase-price inputs/labels to Indian Rupees (`INR`, `₹`, `en-IN`).
+  - **Task 4 — Owner Manual Verification & Final Acceptance:**
+    - Project owner completed live API verification (24 checks across filtering, barcode search, presets, sorting, pagination, and dashboard summary) and temporary test data cleanup/catalogue restoration.
+    - Project owner verified Dashboard and Inventory UI, live INR formatting, URL-synced filters/presets, and responsive layout in Chrome with clean results.
+- **Automated Verification Evidence Recorded:**
+  - Task 3 focused frontend integration test suite passed (`17/17`).
+  - Post-INR currency correction regression test suite passed (`21/21`) and production frontend build passed.
+- **Phase Status:**
+  - **Phase 9 – Dashboard and Filters:** `COMPLETED`
+  - **Phase 10 – UI Polishing:** `Not Started` (ready to begin)

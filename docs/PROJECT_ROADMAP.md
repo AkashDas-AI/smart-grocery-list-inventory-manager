@@ -18,7 +18,7 @@
 | Phase 6 | Grocery Item CRUD | COMPLETED | Phase 4, Phase 5 |
 | Phase 7 | Inventory Quantity Updates | COMPLETED | Phase 6 |
 | Phase 8 | Low-stock and Expiry Alerts | COMPLETED | Phase 6, Phase 7 |
-| Phase 9 | Dashboard and Filters | IN PROGRESS | Phase 6, Phase 7, Phase 8 |
+| Phase 9 | Dashboard and Filters | COMPLETED | Phase 6, Phase 7, Phase 8 |
 | Phase 10 | UI Polishing | Not Started | Phase 2–9 |
 | Phase 11 | Testing and Debugging | Not Started | Phase 1–10 |
 | Phase 12 | GitHub Upload and Documentation | Not Started | Phase 1–11 |
@@ -154,15 +154,17 @@
   - Edge cases (missing expiry date, zero `minimumStock`, UTC date boundaries, read/dismiss lifecycle, and inventory deletion cleanup) are handled and owner-verified.
 
 ### Phase 9 – Dashboard and Filters
-- **Status:** IN PROGRESS (Tasks 1–3 implemented & automated-tested; awaiting owner verification & formal Phase 9 closure)
+- **Status:** COMPLETED (`2026-12-09`)
 - **Dependencies:** Phase 6, Phase 7, Phase 8
 - **Objectives:**
   - Implement unified backend inventory search, filtering, smart presets, sorting, and aggregation summary counts (Task 1).
   - Build dashboard analytics API (Task 2) and frontend dashboard/filter integration (Task 3).
-- **Task Status:**
-  - Task 1: Backend Inventory Filtering & Query Engine (`COMPLETED`)
-  - Task 2: Dashboard Analytics Backend API (`COMPLETED`)
-  - Task 3: Frontend Dashboard & Filter Integration (`COMPLETED`)
+  - Standardize currency presentation to INR (`en-IN`, `₹`) and complete owner-led live API and Chrome verification (Task 4).
+- **Completed Tasks (Tasks 1–4):**
+  - Task 1: Backend Inventory Filtering & Query Engine (`COMPLETED` — `01546ab`)
+  - Task 2: Dashboard Analytics Backend API (`COMPLETED` — `3e9fb26`)
+  - Task 3: Frontend Dashboard & Filter Integration (`COMPLETED` — `e2f2d6d`, INR correction `acc43c3e3b9172466c61424a942c0416aadb6763`)
+  - Task 4: Owner Manual Verification & Final Acceptance (`COMPLETED` — live API, Atlas, and Chrome verification accepted)
 - **Acceptance Criteria:**
   - Dashboard metrics match actual user inventory data.
   - Search and filters work smoothly together without stale state.
