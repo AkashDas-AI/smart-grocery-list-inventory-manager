@@ -7,6 +7,7 @@ export const GROCERY_CATEGORIES = Object.freeze([
   'Bakery',
   'Beverages',
   'Frozen',
+  'Protein & Meat',
 ]);
 
 export const GROCERY_UNITS = Object.freeze([

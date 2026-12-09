@@ -57,7 +57,7 @@ The application uses **MongoDB Atlas** with **Mongoose** as its ODM. The databas
   - `_id`: `ObjectId` (primary key)
   - `name`: `String` (required, trimmed, `minlength: 2`, `maxlength: 120`)
   - `genericName`: `String` (optional, trimmed, `maxlength: 100`, default `""`)
-  - `category`: `String` (required enum: `Produce`, `Dairy`, `Pantry`, `Bakery`, `Beverages`, `Frozen`)
+  - `category`: `String` (required enum: `Produce`, `Dairy`, `Pantry`, `Bakery`, `Beverages`, `Frozen`, `Protein & Meat`)
   - `tags`: `[String]` (default `[]`; trimmed, lowercased, and deduplicated; max `20` tags, `40` chars each)
   - `unit`: `String` (required enum: `pcs`, `kg`, `g`, `L`, `ml`, `loaf`, `bottle`, `pack`)
   - `averageShelfLifeDays`: `Number` (nullable integer, default `null`, validated `0..3650`)

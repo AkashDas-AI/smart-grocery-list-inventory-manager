@@ -1030,3 +1030,14 @@
   - Temporary test items (`CLEANUP_ITEMS:2`) and user (`CLEANUP_USERS:1`) cleaned up from Atlas.
 - **Next Recommended Implementation Step:**
   - Begin Phase 6 Task 2 (Frontend Grocery Catalogue Integration) when authorized.
+
+---
+
+## 2026-12-09 — Phase 6 Task 1 Correction: Catalogue Taxonomy Consistency
+
+- **Summary:** Audited all category and unit definitions across `client/src/`, `server/src/`, `docs/`, and `README.md`. Confirmed the 6 existing frontend catalogue categories (`Produce`, `Dairy`, `Pantry`, `Bakery`, `Beverages`, `Frozen`) and 8 canonical units (`pcs`, `kg`, `g`, `L`, `ml`, `loaf`, `bottle`, `pack`) in `client/src/features/grocery/data/groceryDemoData.js`, and added `Protein & Meat` (required for the planned Phase 9 Cook Tonight preset) to `GROCERY_CATEGORIES` in `server/src/models/GroceryItem.js` and `docs/DATABASE_DESIGN.md`. No 8th category was defined in the repository, so none was invented.
+- **Focused Regression Results (Live Atlas):**
+  - All 7 categories (`Produce`, `Dairy`, `Pantry`, `Bakery`, `Beverages`, `Frozen`, `Protein & Meat`) accepted (`201`); invalid category (`"InvalidCategory"`) rejected (`400`).
+  - All 8 units (`pcs`, `kg`, `g`, `L`, `ml`, `loaf`, `bottle`, `pack`) accepted (`201`); invalid unit (`"box"`) rejected (`400`).
+  - Duplicate barcode (`409`), category filter (`?category=Protein & Meat`), CRUD (`GET`, `PATCH`, `DELETE`), `/api/health` (`200`), `/api/ready` (`200`), and `/api/v1/auth/me` (`200`) all passed.
+  - All temporary test records cleaned up from MongoDB Atlas.
