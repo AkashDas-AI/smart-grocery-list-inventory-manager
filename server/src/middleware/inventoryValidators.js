@@ -5,6 +5,10 @@ import {
   MAX_PURCHASE_PRICE,
   normalizeExpiryDate,
 } from '../models/Inventory.js';
+import {
+  TRANSACTION_TYPES,
+  MAX_TRANSACTION_NOTE_LENGTH,
+} from '../models/Transaction.js';
 
 export const ALLOWED_INVENTORY_CREATE_FIELDS = Object.freeze([
   'productId',
@@ -143,4 +147,91 @@ export const updateInventoryValidator = [
   body('expiryDate')
     .optional({ nullable: true })
     .custom(validateNullableExpiryDate),
+];
+
+export const ALLOWED_TRANSACTION_FIELDS = Object.freeze([
+  'type',
+  'quantity',
+  'targetQuantity',
+  'note',
+]);
+
+export const listInventoryTransactionsValidator = [
+  ...inventoryIdValidator,
+  ...listInventoryValidator,
+];
+
+export const recordInventoryTransactionValidator = [
+  ...inventoryIdValidator,
+  body().custom((bodyValue) => {
+    if (!bodyValue || typeof bodyValue !== 'object' || Array.isArray(bodyValue)) {
+      throw new Error('Request body must be a JSON object.');
+    }
+
+    const keys = Object.keys(bodyValue);
+    const unexpectedFields = keys.filter(
+      (key) => !ALLOWED_TRANSACTION_FIELDS.includes(key)
+    );
+    if (unexpectedFields.length > 0) {
+      throw new Error(
+        `Unsupported request fields: ${unexpectedFields.join(', ')}.`
+      );
+    }
+
+    if (bodyValue.type === 'ADJUST') {
+      if (Object.prototype.hasOwnProperty.call(bodyValue, 'quantity')) {
+        throw new Error(
+          'ADJUST operations must provide targetQuantity rather than quantity.'
+        );
+      }
+      if (!Object.prototype.hasOwnProperty.call(bodyValue, 'targetQuantity')) {
+        throw new Error('ADJUST operations require targetQuantity.');
+      }
+    } else if (TRANSACTION_TYPES.includes(bodyValue.type)) {
+      if (Object.prototype.hasOwnProperty.call(bodyValue, 'targetQuantity')) {
+        throw new Error(
+          `${bodyValue.type} operations must provide quantity rather than targetQuantity.`
+        );
+      }
+      if (!Object.prototype.hasOwnProperty.call(bodyValue, 'quantity')) {
+        throw new Error(`${bodyValue.type} operations require quantity.`);
+      }
+    }
+
+    return true;
+  }),
+  body('type')
+    .isString()
+    .withMessage('Transaction type is required.')
+    .trim()
+    .isIn(TRANSACTION_TYPES)
+    .withMessage(
+      `Transaction type must be one of: ${TRANSACTION_TYPES.join(', ')}.`
+    ),
+  body('quantity')
+    .optional()
+    .custom((value) => {
+      if (typeof value === 'boolean' || value === null || value === '') {
+        throw new Error('Quantity must be a positive finite number.');
+      }
+      const num = Number(value);
+      if (!Number.isFinite(num) || num <= 0 || num > MAX_QUANTITY) {
+        throw new Error(
+          `Quantity must be greater than 0 and at most ${MAX_QUANTITY}.`
+        );
+      }
+      return true;
+    }),
+  body('targetQuantity')
+    .optional()
+    .custom(validateNonNegativeNumber('Target quantity', MAX_QUANTITY)),
+  body('note')
+    .optional({ nullable: true })
+    .isString()
+    .withMessage('Note must be a string.')
+    .trim()
+    .isLength({ max: MAX_TRANSACTION_NOTE_LENGTH })
+    .withMessage(
+      `Note cannot exceed ${MAX_TRANSACTION_NOTE_LENGTH} characters.`
+    ),
 ];

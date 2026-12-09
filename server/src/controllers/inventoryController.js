@@ -1,5 +1,10 @@
-import Inventory, { normalizeExpiryDate } from '../models/Inventory.js';
+import mongoose from 'mongoose';
+import Inventory, {
+  MAX_QUANTITY,
+  normalizeExpiryDate,
+} from '../models/Inventory.js';
 import GroceryItem from '../models/GroceryItem.js';
+import Transaction from '../models/Transaction.js';
 import {
   ALLOWED_INVENTORY_CREATE_FIELDS,
   ALLOWED_INVENTORY_UPDATE_FIELDS,
@@ -238,6 +243,204 @@ export const deleteInventoryItem = asyncHandler(async (req, res) => {
     message: 'Inventory item deleted successfully',
     data: {
       deletedId: deletedItem._id.toString(),
+    },
+  });
+});
+
+function formatTransaction(tx) {
+  return {
+    id: tx._id.toString(),
+    userId: tx.userId.toString(),
+    inventoryId: tx.inventoryId.toString(),
+    productId: tx.productId.toString(),
+    type: tx.type,
+    quantityChange: tx.quantityChange,
+    previousQuantity: tx.previousQuantity,
+    newQuantity: tx.newQuantity,
+    note: tx.note ?? '',
+    createdAt: tx.createdAt,
+    updatedAt: tx.updatedAt,
+  };
+}
+
+function computeQuantityChange({ type, previousQuantity, quantity, targetQuantity }) {
+  if (type === 'ADD' || type === 'RESTOCK') {
+    const nextQuantity = previousQuantity + quantity;
+    if (nextQuantity > MAX_QUANTITY) {
+      throw new AppError(
+        `Resulting quantity cannot exceed ${MAX_QUANTITY}.`,
+        400
+      );
+    }
+    return {
+      newQuantity: nextQuantity,
+      quantityChange: quantity,
+    };
+  }
+
+  if (type === 'CONSUME' || type === 'EXPIRED_REMOVAL') {
+    if (quantity > previousQuantity) {
+      throw new AppError(
+        'Insufficient stock: cannot reduce quantity below zero.',
+        400
+      );
+    }
+    return {
+      newQuantity: previousQuantity - quantity,
+      quantityChange: quantity,
+    };
+  }
+
+  if (type === 'ADJUST') {
+    if (targetQuantity === previousQuantity) {
+      throw new AppError(
+        'Target quantity must differ from current quantity.',
+        400
+      );
+    }
+    return {
+      newQuantity: targetQuantity,
+      quantityChange: Math.abs(targetQuantity - previousQuantity),
+    };
+  }
+
+  throw new AppError('Unsupported transaction type.', 400);
+}
+
+function isUnsupportedReplicaSetError(error) {
+  const message = String(error?.message || '');
+  return (
+    error?.code === 20 ||
+    message.includes('Transaction numbers are only allowed on a replica set') ||
+    message.includes('replica set')
+  );
+}
+
+/**
+ * GET /api/v1/inventory/:id/transactions
+ * Lists chronological stock movement history for a user-owned inventory record.
+ */
+export const listInventoryTransactions = asyncHandler(async (req, res) => {
+  const inventory = await Inventory.findOne({
+    _id: req.params.id,
+    userId: req.user.id,
+  }).select('_id');
+
+  if (!inventory) {
+    throw new AppError('Inventory item not found.', 404);
+  }
+
+  const page = Number.isInteger(req.query.page) ? req.query.page : DEFAULT_PAGE;
+  const limit = Number.isInteger(req.query.limit) ? req.query.limit : DEFAULT_LIMIT;
+  const skip = (page - 1) * limit;
+
+  const filter = {
+    userId: req.user.id,
+    inventoryId: inventory._id,
+  };
+
+  const [transactions, totalItems] = await Promise.all([
+    Transaction.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+    Transaction.countDocuments(filter),
+  ]);
+
+  const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / limit);
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Inventory transactions retrieved successfully',
+    data: {
+      transactions: transactions.map(formatTransaction),
+      pagination: {
+        page,
+        limit,
+        totalItems,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
+    },
+  });
+});
+
+/**
+ * POST /api/v1/inventory/:id/transactions
+ * Atomically updates inventory quantity and records an immutable Transaction audit entry.
+ */
+export const recordInventoryTransaction = asyncHandler(async (req, res) => {
+  const { type } = req.body;
+  const quantity =
+    req.body.quantity !== undefined ? Number(req.body.quantity) : undefined;
+  const targetQuantity =
+    req.body.targetQuantity !== undefined
+      ? Number(req.body.targetQuantity)
+      : undefined;
+  const note =
+    typeof req.body.note === 'string' ? req.body.note.trim() : '';
+
+  const session = await mongoose.startSession();
+  let updatedInventory = null;
+  let createdTransaction = null;
+
+  try {
+    await session.withTransaction(async () => {
+      const inventory = await Inventory.findOne({
+        _id: req.params.id,
+        userId: req.user.id,
+      }).session(session);
+
+      if (!inventory) {
+        throw new AppError('Inventory item not found.', 404);
+      }
+
+      const previousQuantity = inventory.quantity;
+      const { newQuantity, quantityChange } = computeQuantityChange({
+        type,
+        previousQuantity,
+        quantity,
+        targetQuantity,
+      });
+
+      inventory.quantity = newQuantity;
+      updatedInventory = await inventory.save({ session });
+
+      const [tx] = await Transaction.create(
+        [
+          {
+            userId: req.user.id,
+            inventoryId: inventory._id,
+            productId: inventory.productId,
+            type,
+            quantityChange,
+            previousQuantity,
+            newQuantity,
+            note,
+          },
+        ],
+        { session }
+      );
+      createdTransaction = tx;
+    });
+  } catch (error) {
+    if (isUnsupportedReplicaSetError(error)) {
+      throw new AppError(
+        'Atomic inventory transactions require a MongoDB replica set.',
+        503
+      );
+    }
+    throw error;
+  } finally {
+    await session.endSession();
+  }
+
+  await updatedInventory.populate('productId', PRODUCT_POPULATE_FIELDS);
+
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: 'Inventory transaction recorded successfully',
+    data: {
+      inventory: formatInventoryItem(updatedInventory),
+      transaction: formatTransaction(createdTransaction),
     },
   });
 });

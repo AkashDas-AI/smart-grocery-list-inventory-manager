@@ -5,12 +5,16 @@ import {
   createInventoryItem,
   updateInventoryItem,
   deleteInventoryItem,
+  listInventoryTransactions,
+  recordInventoryTransaction,
 } from '../controllers/inventoryController.js';
 import {
   inventoryIdValidator,
   listInventoryValidator,
   createInventoryValidator,
   updateInventoryValidator,
+  listInventoryTransactionsValidator,
+  recordInventoryTransactionValidator,
 } from '../middleware/inventoryValidators.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import { protect } from '../middleware/authMiddleware.js';
@@ -30,5 +34,18 @@ router
   .get(inventoryIdValidator, validateRequest, getInventoryItemById)
   .patch(updateInventoryValidator, validateRequest, updateInventoryItem)
   .delete(inventoryIdValidator, validateRequest, deleteInventoryItem);
+
+router
+  .route('/:id/transactions')
+  .get(
+    listInventoryTransactionsValidator,
+    validateRequest,
+    listInventoryTransactions
+  )
+  .post(
+    recordInventoryTransactionValidator,
+    validateRequest,
+    recordInventoryTransaction
+  );
 
 export default router;
