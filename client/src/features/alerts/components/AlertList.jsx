@@ -57,7 +57,7 @@ export function AlertList({
 
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold text-text-primary">
+                  <p className="break-words font-semibold text-text-primary">
                     {alert.title}
                   </p>
                   <Badge variant={meta.badgeVariant} size="sm">
@@ -74,10 +74,10 @@ export function AlertList({
                   )}
                 </div>
 
-                <p className="text-sm text-text-secondary">{alert.message}</p>
+                <p className="break-words text-sm text-text-secondary">{alert.message}</p>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted">
-                  <span>
+                  <span className="break-words">
                     Product: <strong className="text-text-secondary">{productName}</strong>
                   </span>
                   {alert.inventory && (
@@ -106,7 +106,7 @@ export function AlertList({
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border-subtle pt-2.5 sm:border-t-0 sm:pt-0">
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border-subtle pt-2.5 sm:border-t-0 sm:pt-0">
               {!alert.isRead && (
                 <Button
                   variant="outline"

@@ -4,8 +4,6 @@ import {
   Bell,
   BellDot,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
 import { Button, Card } from '../components/ui';
 import {
@@ -13,6 +11,7 @@ import {
   EmptyState,
   LoadingState,
   ErrorState,
+  PaginationBar,
 } from '../components/common';
 import { AlertFilterBar, AlertList } from '../features/alerts/components';
 import { DEFAULT_ALERTS_PAGE_SIZE } from '../features/alerts/constants';
@@ -179,6 +178,7 @@ export default function AlertsPage() {
       {statusFeedback && (
         <div
           role="status"
+          aria-live="polite"
           className="flex items-center gap-2 rounded-lg border border-success-border bg-success-bg px-4 py-2.5 text-sm font-medium text-success-text"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -224,44 +224,19 @@ export default function AlertsPage() {
           />
 
           {/* Server-Side Pagination Controls */}
-          <Card padding="sm">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-text-secondary">
-                Showing page{' '}
-                <strong className="text-text-primary">{pagination.page}</strong>{' '}
-                of{' '}
-                <strong className="text-text-primary">
-                  {Math.max(pagination.totalPages, 1)}
-                </strong>{' '}
-                ·{' '}
-                <strong className="text-text-primary">
-                  {pagination.totalItems}
-                </strong>{' '}
-                {pagination.totalItems === 1 ? 'alert' : 'alerts'} total
-              </p>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!pagination.hasPrevPage || isLoading}
-                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                  leftIcon={<ChevronLeft className="h-4 w-4" aria-hidden="true" />}
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!pagination.hasNextPage || isLoading}
-                  onClick={() => setPage((prev) => prev + 1)}
-                  rightIcon={<ChevronRight className="h-4 w-4" aria-hidden="true" />}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          </Card>
+          <PaginationBar
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            hasPrevPage={pagination.hasPrevPage}
+            hasNextPage={pagination.hasNextPage}
+            isLoading={isLoading}
+            singularLabel="alert"
+            pluralLabel="alerts"
+            suffixText="total"
+            onPrevPage={() => setPage((prev) => Math.max(1, prev - 1))}
+            onNextPage={() => setPage((prev) => prev + 1)}
+          />
         </div>
       ) : hasActiveFilters ? (
         <EmptyState

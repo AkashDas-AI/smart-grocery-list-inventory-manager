@@ -45,7 +45,7 @@ export function ShoppingListDetail({ list, onToggleItem }) {
       <CardHeader className="mb-0 border-b border-border-subtle pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <CardTitle>{list.title}</CardTitle>
+            <CardTitle className="break-words">{list.title}</CardTitle>
             <Badge variant="neutral" size="sm">
               Demo List
             </Badge>
@@ -81,10 +81,10 @@ export function ShoppingListDetail({ list, onToggleItem }) {
                   aria-hidden="true"
                 />
               )}
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p
                   className={cn(
-                    'truncate text-sm font-medium',
+                    'break-words text-sm font-medium',
                     item.isPurchased
                       ? 'text-text-muted line-through'
                       : 'text-text-primary'
@@ -139,7 +139,9 @@ export function ShoppingListDetail({ list, onToggleItem }) {
         </div>
 
         {itemPreviewNotice && (
-          <p className="text-xs text-info-text">{itemPreviewNotice}</p>
+          <p role="status" aria-live="polite" className="text-xs text-info-text">
+            {itemPreviewNotice}
+          </p>
         )}
       </form>
     </Card>

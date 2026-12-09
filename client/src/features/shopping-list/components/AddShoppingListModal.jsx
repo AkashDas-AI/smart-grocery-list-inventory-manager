@@ -71,7 +71,11 @@ export function AddShoppingListModal({ isOpen, onClose }) {
         />
 
         {previewMessage && (
-          <div className="rounded-lg border border-info-border bg-info-bg p-3 text-xs text-info-text">
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-lg border border-info-border bg-info-bg p-3 text-xs text-info-text"
+          >
             <Badge variant="info" size="sm" className="mb-1">
               Preview Only
             </Badge>

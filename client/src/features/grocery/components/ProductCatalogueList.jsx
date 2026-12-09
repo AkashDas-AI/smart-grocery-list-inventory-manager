@@ -32,10 +32,10 @@ export function ProductCatalogueList({ products, onEdit, onDelete }) {
                   key={product.id}
                   className="transition-colors hover:bg-surface-muted/40"
                 >
-                  <td className="px-4 py-3.5">
-                    <p className="font-medium text-text-primary">{product.name}</p>
+                  <td className="max-w-xs px-4 py-3.5">
+                    <p className="break-words font-medium text-text-primary">{product.name}</p>
                     {product.genericName && (
-                      <p className="text-xs text-text-muted">
+                      <p className="break-words text-xs text-text-muted">
                         Generic: {product.genericName}
                       </p>
                     )}
@@ -117,15 +117,15 @@ export function ProductCatalogueList({ products, onEdit, onDelete }) {
         {products.map((product) => (
           <Card key={product.id} padding="sm" className="space-y-3">
             <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="font-semibold text-text-primary">{product.name}</p>
+              <div className="min-w-0 flex-1">
+                <p className="break-words font-semibold text-text-primary">{product.name}</p>
                 {product.genericName && (
-                  <p className="text-xs text-text-muted">
+                  <p className="break-words text-xs text-text-muted">
                     Generic: {product.genericName}
                   </p>
                 )}
               </div>
-              <Badge variant="primary" size="sm">
+              <Badge variant="primary" size="sm" className="shrink-0">
                 {product.category}
               </Badge>
             </div>
@@ -148,7 +148,7 @@ export function ProductCatalogueList({ products, onEdit, onDelete }) {
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-border-subtle pt-2.5">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border-subtle pt-2.5">
               <Button
                 variant="outline"
                 size="sm"

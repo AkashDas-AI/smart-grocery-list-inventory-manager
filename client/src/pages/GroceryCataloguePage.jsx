@@ -5,8 +5,6 @@ import {
   Search,
   RotateCcw,
   Apple,
-  ChevronLeft,
-  ChevronRight,
   X,
 } from 'lucide-react';
 import { Button, Input, Select, Card, Badge } from '../components/ui';
@@ -15,6 +13,7 @@ import {
   EmptyState,
   LoadingState,
   ErrorState,
+  PaginationBar,
 } from '../components/common';
 import {
   ProductCatalogueList,
@@ -242,44 +241,19 @@ export default function GroceryCataloguePage() {
           />
 
           {/* Server-Side Pagination Controls */}
-          <Card padding="sm">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-text-secondary">
-                Showing page{' '}
-                <strong className="text-text-primary">{pagination.page}</strong>{' '}
-                of{' '}
-                <strong className="text-text-primary">
-                  {Math.max(pagination.totalPages, 1)}
-                </strong>{' '}
-                ·{' '}
-                <strong className="text-text-primary">
-                  {pagination.totalItems}
-                </strong>{' '}
-                {pagination.totalItems === 1 ? 'item' : 'items'} total
-              </p>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!pagination.hasPrevPage || isLoading}
-                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                  leftIcon={<ChevronLeft className="h-4 w-4" aria-hidden="true" />}
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!pagination.hasNextPage || isLoading}
-                  onClick={() => setPage((prev) => prev + 1)}
-                  rightIcon={<ChevronRight className="h-4 w-4" aria-hidden="true" />}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          </Card>
+          <PaginationBar
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            hasPrevPage={pagination.hasPrevPage}
+            hasNextPage={pagination.hasNextPage}
+            isLoading={isLoading}
+            singularLabel="item"
+            pluralLabel="items"
+            suffixText="total"
+            onPrevPage={() => setPage((prev) => Math.max(1, prev - 1))}
+            onNextPage={() => setPage((prev) => prev + 1)}
+          />
         </div>
       ) : hasActiveFilters ? (
         <EmptyState

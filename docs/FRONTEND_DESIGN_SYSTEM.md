@@ -2,8 +2,8 @@
 
 > **Project:** Smart Grocery List & Inventory Manager
 > **Author:** Akash Das
-> **Last Updated:** 2026-12-08
-> **Status:** Phase 2 – Task 1 Implemented
+> **Last Updated:** 2026-12-09
+> **Status:** Phase 10 – Task 2 Implemented
 
 ---
 
@@ -88,6 +88,7 @@ The interface uses a clean, calm **Fresh Pantry** aesthetic built around a deep 
 - `EmptyState`: Dashed empty-state container with icon, title, description, and optional action.
 - `LoadingState`: Centered `Spinner` with accessible loading label for async data views.
 - `ErrorState`: Accessible `role="alert"` error presentation with `AlertCircle` icon, message, and optional `onRetry` action button.
+- `PaginationBar`: Shared server-side pagination bar (`<nav aria-label="Pagination">`) inside `Card` (`padding="sm"`), displaying current page, total pages, total count with singular/plural item labels, and `Previous`/`Next` `Button` controls respecting `hasPrevPage`, `hasNextPage`, and `isLoading`. Used across `GroceryCataloguePage`, `InventoryPage`, and `AlertsPage`, backed by `getPaginationMeta()` in `client/src/utils/pagination.js`.
 
 ---
 
@@ -97,6 +98,8 @@ The interface uses a clean, calm **Fresh Pantry** aesthetic built around a deep 
 - **Form Semantics:** Every `Input` and `Select` associates `<label htmlFor>` with its control and links error/hint text via `aria-describedby`.
 - **Iconography:** Decorative Lucide icons use `aria-hidden="true"`; icon-only buttons (e.g., modal close, mobile menu trigger) provide explicit `aria-label`.
 - **Mobile-First Responsive Grids:** Grids scale from single-column on mobile (`grid-cols-1`) to multi-column on `sm:`, `md:`, and `lg:` breakpoints.
+- **Long-Content Wrapping:** Table cells (`max-w-xs`) and mobile card headers (`min-w-0 flex-1` paired with `shrink-0` badges/prices) use `break-words` for long product names, generic names, locations, alert messages, and shopping-list titles/items so narrow mobile viewports do not overflow horizontally.
+- **Accessible Status & Error Feedback:** Non-urgent transient feedback banners (e.g., inventory mutation confirmations, alert read/dismiss confirmations, and shopping-list preview notices) use `role="status"` with `aria-live="polite"`, while actual error banners use `role="alert"`.
 
 ---
 
