@@ -1,0 +1,243 @@
+import Inventory, { normalizeExpiryDate } from '../models/Inventory.js';
+import GroceryItem from '../models/GroceryItem.js';
+import {
+  ALLOWED_INVENTORY_CREATE_FIELDS,
+  ALLOWED_INVENTORY_UPDATE_FIELDS,
+} from '../middleware/inventoryValidators.js';
+import { AppError, asyncHandler } from '../utils/AppError.js';
+import { sendSuccess } from '../utils/apiResponse.js';
+
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 20;
+const PRODUCT_POPULATE_FIELDS =
+  'name genericName category unit averageShelfLifeDays barcode';
+
+function formatInventoryItem(doc) {
+  const populatedProduct =
+    doc.productId && typeof doc.productId === 'object' && doc.productId._id
+      ? doc.productId
+      : null;
+
+  return {
+    id: doc._id.toString(),
+    userId: doc.userId.toString(),
+    productId: populatedProduct
+      ? populatedProduct._id.toString()
+      : doc.productId.toString(),
+    product: populatedProduct
+      ? {
+          id: populatedProduct._id.toString(),
+          name: populatedProduct.name,
+          genericName: populatedProduct.genericName ?? '',
+          category: populatedProduct.category,
+          unit: populatedProduct.unit,
+          averageShelfLifeDays:
+            populatedProduct.averageShelfLifeDays ?? null,
+          barcode: populatedProduct.barcode ?? null,
+        }
+      : null,
+    quantity: doc.quantity,
+    minimumStock: doc.minimumStock,
+    storageLocation: doc.storageLocation,
+    purchasePrice:
+      doc.purchasePrice === undefined ? null : doc.purchasePrice,
+    expiryDate: doc.expiryDate
+      ? doc.expiryDate.toISOString().slice(0, 10)
+      : null,
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
+  };
+}
+
+function pickAllowedInventoryFields(source, allowedFields) {
+  const payload = {};
+
+  for (const field of allowedFields) {
+    if (!Object.prototype.hasOwnProperty.call(source, field)) {
+      continue;
+    }
+
+    if (field === 'quantity' || field === 'minimumStock') {
+      payload[field] = Number(source[field]);
+    } else if (field === 'purchasePrice') {
+      payload.purchasePrice =
+        source.purchasePrice === null ||
+        source.purchasePrice === undefined ||
+        source.purchasePrice === ''
+          ? null
+          : Number(source.purchasePrice);
+    } else if (field === 'expiryDate') {
+      payload.expiryDate = normalizeExpiryDate(source.expiryDate);
+    } else if (field === 'storageLocation') {
+      payload.storageLocation = String(source.storageLocation).trim();
+    } else {
+      payload[field] = source[field];
+    }
+  }
+
+  return payload;
+}
+
+/**
+ * GET /api/v1/inventory
+ * Lists the authenticated user's inventory records with pagination.
+ */
+export const listInventoryItems = asyncHandler(async (req, res) => {
+  const page = Number.isInteger(req.query.page) ? req.query.page : DEFAULT_PAGE;
+  const limit = Number.isInteger(req.query.limit) ? req.query.limit : DEFAULT_LIMIT;
+  const skip = (page - 1) * limit;
+
+  const filter = { userId: req.user.id };
+
+  const [items, totalItems] = await Promise.all([
+    Inventory.find(filter)
+      .populate('productId', PRODUCT_POPULATE_FIELDS)
+      .sort({ expiryDate: 1, createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
+    Inventory.countDocuments(filter),
+  ]);
+
+  const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / limit);
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Inventory items retrieved successfully',
+    data: {
+      items: items.map(formatInventoryItem),
+      pagination: {
+        page,
+        limit,
+        totalItems,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
+    },
+  });
+});
+
+/**
+ * GET /api/v1/inventory/:id
+ */
+export const getInventoryItemById = asyncHandler(async (req, res) => {
+  const item = await Inventory.findOne({
+    _id: req.params.id,
+    userId: req.user.id,
+  }).populate('productId', PRODUCT_POPULATE_FIELDS);
+
+  if (!item) {
+    throw new AppError('Inventory item not found.', 404);
+  }
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Inventory item retrieved successfully',
+    data: {
+      item: formatInventoryItem(item),
+    },
+  });
+});
+
+/**
+ * POST /api/v1/inventory
+ */
+export const createInventoryItem = asyncHandler(async (req, res) => {
+  const payload = pickAllowedInventoryFields(
+    req.body,
+    ALLOWED_INVENTORY_CREATE_FIELDS
+  );
+
+  const productExists = await GroceryItem.findById(payload.productId).select(
+    '_id'
+  );
+  if (!productExists) {
+    throw new AppError('Referenced grocery item not found.', 404);
+  }
+
+  payload.userId = req.user.id;
+
+  let item;
+  try {
+    item = await Inventory.create(payload);
+  } catch (error) {
+    if (error?.code === 11000) {
+      throw new AppError(
+        'An inventory record for this product and expiry date already exists.',
+        409
+      );
+    }
+    throw error;
+  }
+
+  await item.populate('productId', PRODUCT_POPULATE_FIELDS);
+
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: 'Inventory item created successfully',
+    data: {
+      item: formatInventoryItem(item),
+    },
+  });
+});
+
+/**
+ * PATCH /api/v1/inventory/:id
+ */
+export const updateInventoryItem = asyncHandler(async (req, res) => {
+  const updates = pickAllowedInventoryFields(
+    req.body,
+    ALLOWED_INVENTORY_UPDATE_FIELDS
+  );
+
+  let item;
+  try {
+    item = await Inventory.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user.id },
+      { $set: updates },
+      { returnDocument: 'after', runValidators: true }
+    ).populate('productId', PRODUCT_POPULATE_FIELDS);
+  } catch (error) {
+    if (error?.code === 11000) {
+      throw new AppError(
+        'An inventory record for this product and expiry date already exists.',
+        409
+      );
+    }
+    throw error;
+  }
+
+  if (!item) {
+    throw new AppError('Inventory item not found.', 404);
+  }
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Inventory item updated successfully',
+    data: {
+      item: formatInventoryItem(item),
+    },
+  });
+});
+
+/**
+ * DELETE /api/v1/inventory/:id
+ */
+export const deleteInventoryItem = asyncHandler(async (req, res) => {
+  const deletedItem = await Inventory.findOneAndDelete({
+    _id: req.params.id,
+    userId: req.user.id,
+  });
+
+  if (!deletedItem) {
+    throw new AppError('Inventory item not found.', 404);
+  }
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Inventory item deleted successfully',
+    data: {
+      deletedId: deletedItem._id.toString(),
+    },
+  });
+});

@@ -3,6 +3,7 @@ import healthRoutes from '../healthRoutes.js';
 import readyRoutes from '../readyRoutes.js';
 import authRoutes from '../authRoutes.js';
 import groceryRoutes from '../groceryRoutes.js';
+import inventoryRoutes from '../inventoryRoutes.js';
 
 const v1Router = Router();
 
@@ -16,8 +17,10 @@ v1Router.use('/auth', authRoutes);
 // Reusable GroceryItem catalogue routes (/api/v1/grocery-items/*)
 v1Router.use('/grocery-items', groceryRoutes);
 
-// Future Phase 7–9 feature routers will be registered here:
-// v1Router.use('/inventory', inventoryRoutes);
+// User-owned Inventory stock routes (/api/v1/inventory/*)
+v1Router.use('/inventory', inventoryRoutes);
+
+// Future Phase 8–9 feature routers will be registered here:
 // v1Router.use('/shopping-lists', shoppingListRoutes);
 // v1Router.use('/alerts', alertRoutes);
 // v1Router.use('/dashboard', dashboardRoutes);
