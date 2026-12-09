@@ -1260,3 +1260,29 @@
   - `f463ca3d54b63d13b119585c40a51aa5af5cb856` — `feat(alerts): integrate frontend alerts feed, unread counts, and lifecycle UI`
 - **Next Recommended Implementation Step:**
   - Review Phase 8 Task 3 deliverables and perform owner Chrome verification before formal Phase 8 closure.
+
+---
+
+## 2026-12-09 — Phase 8 Formal Closure: Low-stock and Expiry Alerts
+
+- **Summary:** Formally closed **Phase 8 – Low-stock and Expiry Alerts** on `main` following implementation review, controlled automated testing, production build verification, and owner-led live MongoDB Atlas, PowerShell API, Chrome, and mobile responsive verification.
+- **Accepted Tasks & Commit History (`main`, Author: `Akash Das`):**
+  - **Task 1 – Backend Alert Generation and Notification Foundations:**
+    - `ab7cf663b04d11a1f4d1f49d7c28eee384c36791` — `feat(alerts): implement Notification model, alertService, and post-commit sync`
+    - `547885090b4d3bee016dd27e5d360950b4763785` — `docs(alerts): document Notification model, alertService, and Task 1 tests`
+  - **Task 2 – Alert API and Lifecycle Management:**
+    - `ffa1e93e049ac60007e3df1f416d9e27a13444a9` — `feat(alerts): implement alert feed, unread count, read, and dismiss APIs`
+    - `20efa9aa5ed4a39da7274ba944741d5c1e50a50a` — `docs(alerts): document alert feed, unread count, and lifecycle APIs`
+  - **Task 3 – Frontend Alerts Integration:**
+    - `f463ca3d54b63d13b119585c40a51aa5af5cb856` — `feat(alerts): integrate frontend alerts feed, unread counts, and lifecycle UI`
+    - `3324aa5f85810bbb3767930ae62b6b7dc1ff3f03` — `docs(alerts): document frontend alerts integration and Task 3 tests`
+- **Automated Test & Build Evidence (Controlled Environment):**
+  - Backend automated tests (`node --test server/tests/alertApi.test.mjs server/tests/alertService.test.mjs server/tests/inventoryFoundation.test.mjs server/tests/inventoryTransactions.test.mjs`): **PASSED** (`10/10` tests).
+  - Frontend automated tests (`node --test client/tests/alertsIntegration.test.mjs client/tests/inventoryIntegration.test.mjs client/tests/groceryIntegration.test.mjs`): **PASSED** (`12/12` tests).
+  - Frontend production build (`npm run build`): **PASSED** (`vite v6.4.6`, `✓ 2163 modules transformed`, `✓ built in 5.93s`).
+- **Owner-Performed Live Verification Evidence:**
+  - **Live MongoDB Atlas & PowerShell API:** Automatic alert generation, duplicate prevention, resolution/reactivation, inventory-deletion cleanup, unread counts, and read/dismiss lifecycle endpoints verified against live Atlas.
+  - **Chrome & Mobile Responsive Verification:** Confirmed `LOW_STOCK`, `EXPIRING_SOON`, and `EXPIRED` alerts display correctly; read and dismiss actions work; notification badges and counts update correctly; alert filters and empty states work; mobile layout has no horizontal overflow or broken controls; regular Chrome console is clean after hard refresh; test inventory and associated notification cleanup verified.
+- **Phase Status:**
+  - **Phase 8 – Low-stock and Expiry Alerts:** `COMPLETED`
+  - **Phase 9 – Dashboard and Filters:** `Not Started`

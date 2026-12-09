@@ -17,7 +17,7 @@
 | Phase 5 | Authentication | COMPLETED | Phase 2, Phase 3, Phase 4 |
 | Phase 6 | Grocery Item CRUD | COMPLETED | Phase 4, Phase 5 |
 | Phase 7 | Inventory Quantity Updates | COMPLETED | Phase 6 |
-| Phase 8 | Low-stock and Expiry Alerts | IN PROGRESS | Phase 6, Phase 7 |
+| Phase 8 | Low-stock and Expiry Alerts | COMPLETED | Phase 6, Phase 7 |
 | Phase 9 | Dashboard and Filters | Not Started | Phase 6, Phase 7, Phase 8 |
 | Phase 10 | UI Polishing | Not Started | Phase 2–9 |
 | Phase 11 | Testing and Debugging | Not Started | Phase 1–10 |
@@ -139,19 +139,19 @@
   - Invalid/negative quantity updates and insufficient-stock deductions are prevented.
 
 ### Phase 8 – Low-stock and Expiry Alerts
-- **Status:** IN PROGRESS (Tasks 1–3 implemented & automated-tested; awaiting owner Chrome verification & formal Phase 8 closure)
+- **Status:** COMPLETED (Tasks 1–3 implemented, automated-tested, and manually verified by the project owner across Atlas, API, Chrome, and mobile; formally closed on 2026-12-09)
 - **Dependencies:** Phase 6, Phase 7
 - **Objectives:**
   - Implement `Notification` schema, duplicate-prevention lifecycle, and `alertService` evaluation/sync (Task 1).
   - Implement authenticated alert feed, unread count, read, and dismiss APIs (Task 2).
   - Implement frontend alerts UI and lifecycle integration (Task 3).
-- **Task Status:**
+- **Completed Tasks (Tasks 1–3):**
   - Task 1: `Notification` Model, `alertService` & Post-Commit Inventory Alert Sync (`COMPLETED`)
   - Task 2: Alert Feed, Unread Count & Read/Dismiss Lifecycle APIs (`COMPLETED`)
   - Task 3: Frontend Alerts Integration & Header/Sidebar Unread Counts (`COMPLETED`)
 - **Acceptance Criteria:**
-  - Low-stock, expiring soon, and expired states are accurately computed and displayed.
-  - Edge cases (missing expiry date, zero quantity, boundary dates) are handled.
+  - `LOW_STOCK`, `EXPIRING_SOON`, and `EXPIRED` alerts are accurately computed, deduplicated, and displayed.
+  - Edge cases (missing expiry date, zero `minimumStock`, UTC date boundaries, read/dismiss lifecycle, and inventory deletion cleanup) are handled and owner-verified.
 
 ### Phase 9 – Dashboard and Filters
 - **Status:** Not Started
