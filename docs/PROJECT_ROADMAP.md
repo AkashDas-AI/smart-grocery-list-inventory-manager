@@ -17,7 +17,7 @@
 | Phase 5 | Authentication | COMPLETED | Phase 2, Phase 3, Phase 4 |
 | Phase 6 | Grocery Item CRUD | COMPLETED | Phase 4, Phase 5 |
 | Phase 7 | Inventory Quantity Updates | COMPLETED | Phase 6 |
-| Phase 8 | Low-stock and Expiry Alerts | Not Started | Phase 6, Phase 7 |
+| Phase 8 | Low-stock and Expiry Alerts | IN PROGRESS | Phase 6, Phase 7 |
 | Phase 9 | Dashboard and Filters | Not Started | Phase 6, Phase 7, Phase 8 |
 | Phase 10 | UI Polishing | Not Started | Phase 2–9 |
 | Phase 11 | Testing and Debugging | Not Started | Phase 1–10 |
@@ -139,11 +139,14 @@
   - Invalid/negative quantity updates and insufficient-stock deductions are prevented.
 
 ### Phase 8 – Low-stock and Expiry Alerts
-- **Status:** Not Started
+- **Status:** IN PROGRESS (Task 1 implemented & controlled-tested; Task 2 pending)
 - **Dependencies:** Phase 6, Phase 7
 - **Objectives:**
-  - Implement business logic to detect low-stock items (e.g., `quantity <= minThreshold`) and expiring/expired items (based on `expiryDate`).
-  - Surface clear alert badges, banners, or alert sections in the UI.
+  - Implement `Notification` schema, duplicate-prevention lifecycle, and `alertService` evaluation/sync (Task 1).
+  - Implement alert lifecycle APIs and frontend alert UI (Task 2+).
+- **Task Status:**
+  - Task 1: `Notification` Model, `alertService` & Post-Commit Inventory Alert Sync (`COMPLETED`)
+  - Task 2: Alert Lifecycle API & Frontend Alert Integration (`NOT STARTED`)
 - **Acceptance Criteria:**
   - Low-stock, expiring soon, and expired states are accurately computed and displayed.
   - Edge cases (missing expiry date, zero quantity, boundary dates) are handled.

@@ -139,22 +139,28 @@ The application uses **MongoDB Atlas** with **Mongoose** as its ODM. The databas
 
 ---
 
-### 6. `notifications`
-- **Purpose & Responsibilities:** Tracks low-stock and expiry alerts generated for a user's inventory items, including read/dismissed status.
-- **User Ownership:** Strictly owned by a user via `userId`. Users only see and manage their own notifications.
-- **Important Fields & Data Types:**
+### 6. `notifications` *(Implemented — Phase 8 Task 1: `server/src/models/Notification.js`)*
+- **Purpose & Responsibilities:** Tracks low-stock and expiry alerts generated for a user's inventory items, including active/resolved lifecycle, read status, and dismissed status.
+- **User Ownership:** Strictly owned by a user via `userId`. Users only receive, view, and manage their own notifications.
+- **Fields & Data Types:**
   - `_id`: `ObjectId` (primary key)
   - `userId`: `ObjectId` (required, references `users._id`)
   - `inventoryId`: `ObjectId` (required, references `inventories._id`)
-  - `productId`: `ObjectId` (optional/recommended, references `groceryitems._id`)
+  - `productId`: `ObjectId` (required, references `groceryitems._id`)
   - `type`: `String` (required enum: `LOW_STOCK`, `EXPIRING_SOON`, `EXPIRED`)
-  - `message`: `String` (required)
+  - `title`: `String` (required, trimmed, `maxlength: 140`)
+  - `message`: `String` (required, trimmed, `maxlength: 400`)
+  - `isActive`: `Boolean` (default `true`; set to `false` when the alert condition resolves)
   - `isRead`: `Boolean` (default `false`)
-  - `createdAt`: `Date` (auto-managed)
-  - `updatedAt`: `Date` (auto-managed)
-- **Relationships & References:** Belongs to `users` (`userId`); references `inventories` (`inventoryId`) and `groceryitems` (`productId`).
-- **Validation Rules:** Valid alert `type` enum; non-empty `message`; `userId` and `inventoryId` required.
-- **Indexes:** Compound index on `(userId, isRead, createdAt)` for fast unread alert badge counts and notification feeds.
+  - `isDismissed`: `Boolean` (default `false`; preserved while active across repeated syncs, reset on reopening after resolution)
+  - `resolvedAt`: `Date` (nullable, default `null`; set when `isActive` transitions to `false`)
+  - `createdAt` / `updatedAt`: `Date` (auto-managed via `timestamps: true`)
+- **Relationships & References:** Belongs to `users` (`userId`); references `inventories` (`inventoryId`) and `groceryitems` (`productId`). Deleted automatically when the associated `Inventory` record is deleted.
+- **Validation Rules:** Valid alert `type` enum; non-empty `title` and `message`; `userId`, `inventoryId`, and `productId` required.
+- **Indexes:**
+  - Unique compound index on `{ userId: 1, inventoryId: 1, type: 1 }` (canonical duplicate-prevention key ensuring one notification per user, inventory record, and alert type).
+  - Compound index on `{ userId: 1, isActive: 1, isDismissed: 1, isRead: 1, createdAt: -1 }` for fast unread/active alert badge counts and notification feeds.
+  - Index on `{ inventoryId: 1 }` for fast cleanup when an inventory record is deleted.
 
 ---
 

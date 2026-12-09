@@ -1199,3 +1199,22 @@
 - **Phase Status:**
   - **Phase 7 – Inventory Quantity Updates:** `COMPLETED`
   - **Phase 8 – Low-stock and Expiry Alerts:** `Not Started`
+
+---
+
+## 2026-12-09 — Phase 8 Task 1: Backend Alert Generation and Notification Foundations
+
+- **Summary:** Implemented the `Notification` Mongoose model, idempotent `alertService` evaluation and synchronization engine (`LOW_STOCK`, `EXPIRING_SOON`, `EXPIRED`), safe post-commit integration with `inventoryController.js`, and controlled automated tests.
+- **Files Created & Modified:**
+  - `server/src/models/Notification.js` — `Notification` schema (`userId`, `inventoryId`, `productId`, `type`, `title`, `message`, `isActive`, `isRead`, `isDismissed`, `resolvedAt`, `timestamps`), `ALERT_TYPES`, `EXPIRING_SOON_WINDOW_DAYS = 3`, and 3 indexes (`{ userId: 1, inventoryId: 1, type: 1 }` unique, `{ userId: 1, isActive: 1, isDismissed: 1, isRead: 1, createdAt: -1 }`, `{ inventoryId: 1 }`).
+  - `server/src/services/alertService.js` — `getUtcTodayStart`, `evaluateInventoryAlerts` (UTC date-only semantics: `LOW_STOCK` when `quantity <= minimumStock`; `EXPIRED` when `expiryDate < todayUtc`; `EXPIRING_SOON` when `todayUtc <= expiryDate <= todayUtc + 3 days`; `expiryDate: null` ignored), `syncAlertsForInventoryItem` (`1 find + 1 bulkWrite`), `syncAlertsForUser` (`2 finds + 1 bulkWrite + orphan deleteMany`), and `removeAlertsForInventoryItem`.
+  - `server/src/controllers/inventoryController.js` — Wired `safeSyncAlerts` post-commit after `createInventoryItem`, `updateInventoryItem`, `deleteInventoryItem`, and `recordInventoryTransaction` (preserving Phase 7 atomicity and response contracts).
+  - `server/tests/alertService.test.mjs`, `inventoryFoundation.test.mjs`, `inventoryTransactions.test.mjs` — Controlled local test suite.
+- **Controlled Automated Test Results:**
+  - `node --test server/tests/alertService.test.mjs server/tests/inventoryFoundation.test.mjs server/tests/inventoryTransactions.test.mjs`: **PASSED** (`9/9` tests passed: `Notification` schema/indexes, `LOW_STOCK` & UTC expiry boundary evaluation, duplicate prevention, dismissed preservation, resolution & reopening, orphan cleanup, ownership isolation, post-commit controller integration & failure isolation, plus all Phase 7 regression tests).
+  - `node --test client/tests/inventoryIntegration.test.mjs client/tests/groceryIntegration.test.mjs`: **PASSED** (`9/9` frontend regression tests).
+  - **Limitation:** Live MongoDB Atlas persistence and unique index enforcement remain for manual owner verification; alert lifecycle REST endpoints and frontend UI are deferred to Phase 8 Task 2+.
+- **Implementation Commit:**
+  - `ab7cf663b04d11a1f4d1f49d7c28eee384c36791` — `feat(alerts): implement Notification model, alertService, and post-commit sync`
+- **Next Recommended Implementation Step:**
+  - Review Phase 8 Task 1 deliverables and authorize Phase 8 Task 2 (Alert Lifecycle APIs) when ready.
