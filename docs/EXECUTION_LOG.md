@@ -1147,3 +1147,28 @@
   - `8bfa157df95702f4efaa355fa08a716e53e5172c` — `feat(inventory): implement Transaction model and atomic quantity operations`
 - **Next Recommended Implementation Step:**
   - Review Phase 7 Task 2 deliverables and authorize Phase 7 Task 3 (Frontend Inventory Management & Quantity Updates) when ready.
+
+---
+
+## 2026-12-09 — Phase 7 Task 3: Frontend Inventory Integration and Quantity-Update Interface
+
+- **Summary:** Replaced the static demo inventory interface with an authenticated, API-backed inventory management experience supporting full CRUD, all five atomic quantity operations (`ADD`, `RESTOCK`, `CONSUME`, `ADJUST`, `EXPIRED_REMOVAL`), transaction history inspection, and server-side pagination.
+- **Files Created & Modified:**
+  - `client/src/features/inventory/constants.js` — `STORAGE_LOCATIONS`, `TRANSACTION_TYPES`, `TRANSACTION_TYPE_META`, page sizes, and numeric/note bounds.
+  - `client/src/services/inventoryService.js` — Reuses `apiClient` for `fetchInventoryItems`, `fetchInventoryItemById`, `createInventoryItem`, `updateInventoryItem`, `deleteInventoryItem`, `recordInventoryTransaction`, and `fetchInventoryTransactions` (with `AbortSignal` support).
+  - `client/src/store/slices/inventorySlice.js` — Replaced static demo data with live Redux Toolkit thunks (`fetchInventoryItemsThunk`, `fetchInventoryItemByIdThunk`, `createInventoryItemThunk`, `updateInventoryItemThunk`, `deleteInventoryItemThunk`, `recordInventoryTransactionThunk`, `fetchInventoryTransactionsThunk`), `activeFetchRequestId` / `activeTxFetchRequestId` race guards, and non-optimistic transaction updates.
+  - `client/src/features/inventory/components/InventoryList.jsx` — Responsive table & mobile cards displaying product, category, quantity/unit, minimum stock, location, total purchase price (`—` when null), expiry date, and `Stock` / `History` / `Edit` / `Delete` actions.
+  - `client/src/features/inventory/components/InventoryFormModal.jsx` — Create & Edit modal loading live catalogue products via `fetchGroceryItems`, locking product reference during Edit, and validating all numeric/date/enum fields.
+  - `client/src/features/inventory/components/QuantityOperationModal.jsx` — Supports all 5 operation types (`ADD`, `RESTOCK`, `CONSUME`, `ADJUST` using `targetQuantity`, `EXPIRED_REMOVAL`), client-side insufficient-stock & no-op `ADJUST` checks, and optional 300-char note.
+  - `client/src/features/inventory/components/InventoryDetailModal.jsx` — Full stock metadata + paginated chronological transaction history with loading, error+retry, and empty states.
+  - `client/src/features/inventory/components/DeleteInventoryModal.jsx` & `index.js` — Confirmation modal for permanent inventory record deletion.
+  - `client/src/pages/InventoryPage.jsx` — Wired live Redux inventory state, `LoadingState`, `ErrorState` with retry, `EmptyState` with `Add Inventory`, status banner, server-side pagination, and page-step-back on deleting the last item on `page > 1`.
+  - `client/tests/inventoryIntegration.test.mjs` — Controlled automated tests (`node:test` + mocked `apiClient` adapter).
+- **Automated Verification Results:**
+  - `node --test client/tests/inventoryIntegration.test.mjs client/tests/groceryIntegration.test.mjs`: **PASSED** (`9/9` tests passed: `inventoryService` endpoints/params, `inventorySlice` loading/error/race-guard/CRUD, all 5 transaction types including `ADJUST` `targetQuantity`, failed transaction state safety, `401` unauthorized handler, plus 5 grocery regression tests).
+  - `npm run build`: **PASSED** (`vite v6.4.6`, `✓ 2162 modules transformed`, `0` large-chunk warnings, `✓ built in 7.06s`).
+  - **Note:** React Testing Library / Vitest is not yet installed in `client/package.json` (scheduled for Phase 11); controlled integration tests used Node's built-in `node:test`. Live Atlas & Chrome verification remain for the project owner.
+- **Implementation Commit:**
+  - `14f32513127434e04f3831490323120b68f68244` — `feat(inventory): integrate frontend inventory CRUD, quantity ops, and history`
+- **Next Recommended Implementation Step:**
+  - Review Phase 7 Task 3 deliverables and perform owner verification before formal Phase 7 closure.

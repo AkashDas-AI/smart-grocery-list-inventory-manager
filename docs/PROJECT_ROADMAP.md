@@ -124,7 +124,7 @@
   - Unauthenticated requests are rejected with `401`, and Phase 7 `Inventory` deletion referential integrity is guarded.
 
 ### Phase 7 – Inventory Quantity Updates
-- **Status:** IN PROGRESS (Tasks 1–2 implemented & controlled-tested; Task 3 pending)
+- **Status:** IN PROGRESS (Tasks 1–3 implemented & automated-tested; awaiting formal Phase 7 review & closure)
 - **Dependencies:** Phase 6
 - **Objectives:**
   - Implement the `Inventory` schema/model and foundational user-scoped CRUD API (Task 1).
@@ -133,7 +133,7 @@
 - **Task Status:**
   - Task 1: `Inventory` Model & `/api/v1/inventory` Foundational API (`COMPLETED`)
   - Task 2: Inventory Quantity Management & Atomic `Transaction` Handling (`COMPLETED`)
-  - Task 3: Frontend Inventory Management & Quantity Updates (`NOT STARTED`)
+  - Task 3: Frontend Inventory Management, Quantity Operations & Transaction History UI (`COMPLETED`)
 - **Acceptance Criteria:**
   - Quantities update accurately in both frontend state and MongoDB.
   - Invalid/negative quantity updates are prevented.
