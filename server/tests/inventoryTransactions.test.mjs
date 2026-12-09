@@ -186,7 +186,9 @@ test('Inventory transaction endpoint handles all operations, validation, ownersh
   const origTxFind = Transaction.find;
   const origTxCount = Transaction.countDocuments;
   const origNotifFind = Notification.find;
+  const origNotifBulkWrite = Notification.bulkWrite;
   Notification.find = async () => [];
+  Notification.bulkWrite = async () => ({ ok: 1 });
 
   User.findById = async (id) => {
     const s = String(id);
@@ -486,6 +488,7 @@ test('Inventory transaction endpoint handles all operations, validation, ownersh
     Transaction.find = origTxFind;
     Transaction.countDocuments = origTxCount;
     Notification.find = origNotifFind;
+    Notification.bulkWrite = origNotifBulkWrite;
     if (prevJwtSecret === undefined) {
       delete process.env.JWT_SECRET;
     } else {

@@ -1440,3 +1440,18 @@
   - **Phase 10 – UI Polishing:** `COMPLETED`
   - **Phase 11 – Testing and Debugging:** `Not Started`
   - **Phase 12 – GitHub Upload and Documentation:** `Not Started`
+
+---
+
+## 2026-12-09 — Phase 11 Task 1: Backend Test Reliability and Coverage
+
+- **Implementation Summary:**
+  - Fixed the 10-second Mongoose buffering timeout in `server/tests/inventoryTransactions.test.mjs` by mocking and restoring `Notification.bulkWrite` alongside `Notification.find` while preserving all inventory transaction and atomic rollback assertions (test duration reduced from `10219.05ms` to `93.40ms`).
+  - Created `server/tests/authAndConfig.test.mjs` covering `validateEnv()`, `validateMongoUri()`, `User` model email normalization/password exclusion/`comparePassword()`, `authMiddleware` (missing, malformed, invalid, expired JWTs), and `/api/v1/auth/*` endpoints (`register`, `login`, `me`, validation, and `409` duplicate email conflict).
+  - Created `server/tests/groceryApi.test.mjs` covering `GroceryItem` schema validation, canonical 7 categories and 8 units, `normalizeBarcode()`/`normalizeTags()`, authenticated `/api/v1/grocery-items` CRUD, `409` duplicate barcode conflict, `404` not-found handling, and `409` referential delete guard against `Inventory`.
+  - Added `"test": "node --test tests/*.test.mjs"` to `server/package.json`.
+- **Verification Evidence:**
+  - Ran `npm --prefix server test`: `19/19` backend tests passed (`2871.08ms`), zero Mongoose buffering timeouts, no MongoDB Atlas connection required.
+  - Ran `node --test client/tests/*.test.mjs`: `24/24` frontend regression tests passed (`819.79ms`).
+- **Phase Status:**
+  - **Phase 11 – Testing and Debugging:** `IN PROGRESS` (Task 1 completed; Task 2 and formal closure pending)
