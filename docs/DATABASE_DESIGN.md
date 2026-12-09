@@ -73,25 +73,27 @@ The application uses **MongoDB Atlas** with **Mongoose** as its ODM. The databas
 
 ---
 
-### 3. `inventories`
-- **Purpose & Responsibilities:** Stores **user-specific stock information** for products in a user's pantry/inventory, including current quantity, low-stock threshold, and expiry date.
-- **User Ownership:** Strictly owned by a user via `userId`. All read, update, and delete operations must verify `userId` matches the authenticated user.
-- **Important Fields & Data Types:**
+### 3. `inventories` *(Implemented — Phase 7 Task 1: `server/src/models/Inventory.js`)*
+- **Purpose & Responsibilities:** Stores **user-specific stock information** for products in a user's pantry/inventory, including current quantity, minimum stock threshold, storage location, total purchase price, and date-only expiry date. Reusable catalogue fields (`name`, `category`, `unit`) remain on `groceryitems`.
+- **User Ownership:** Strictly owned by a user via `userId`. All read, update, and delete operations scope queries to `req.user.id` from verified JWTs and ignore any client-supplied `userId`.
+- **Fields & Data Types:**
   - `_id`: `ObjectId` (primary key)
   - `userId`: `ObjectId` (required, references `users._id`)
   - `productId`: `ObjectId` (required, references `groceryitems._id`)
-  - `quantity`: `Number` (required, `>= 0`)
-  - `unit`: `String` (required, e.g., `pcs`, `kg`, `L`)
-  - `minThreshold`: `Number` (required/defaulted `>= 0`; triggers low-stock alert when `quantity <= minThreshold`)
-  - `expiryDate`: `Date` (optional; single expiry date per inventory record per initial design assumption)
-  - `location`: `String` (optional, e.g., Fridge, Pantry, Freezer)
-  - `createdAt`: `Date` (auto-managed)
-  - `updatedAt`: `Date` (auto-managed)
-- **Relationships & References:** Belongs to `users` (`userId`); references `groceryitems` (`productId`); referenced by `transactions.inventoryId` and `notifications.inventoryId`.
-- **Validation Rules:** `quantity >= 0` and `minThreshold >= 0` (non-negative enforcement); valid `userId` and `productId` references.
+  - `quantity`: `Number` (required, finite `>= 0`, max `1,000,000`)
+  - `minimumStock`: `Number` (default `0`, finite `>= 0`, max `1,000,000`)
+  - `storageLocation`: `String` (required enum: `Fridge`, `Pantry`, `Freezer`, `Countertop`)
+  - `purchasePrice`: `Number` (nullable, default `null`, finite `>= 0`, max `1,000,000`; represents total amount paid for the recorded quantity, not per-unit price)
+  - `expiryDate`: `Date` (nullable, default `null`, normalized to date-only UTC midnight `YYYY-MM-DDT00:00:00.000Z`)
+  - `createdAt`: `Date` (auto-managed via `timestamps: true`)
+  - `updatedAt`: `Date` (auto-managed via `timestamps: true`)
+- **Relationships & References:** Belongs to `users` (`userId`); references `groceryitems` (`productId`); will be referenced by `transactions.inventoryId` (Phase 7 Task 2) and `notifications.inventoryId` (Phase 8).
+- **Validation Rules:** Non-negative `quantity`, `minimumStock`, and `purchasePrice`; valid `userId` and existing `GroceryItem` `productId` reference; `storageLocation` enum enforcement; valid date-only `expiryDate` or `null`.
 - **Indexes:**
-  - Compound index on `(userId, productId)` (supports fast user-product lookup and uniqueness under the one-record-per-product assumption).
-  - Compound index on `(userId, expiryDate)` (supports fast expiry alert queries).
+  - Unique compound index on `{ userId: 1, productId: 1, expiryDate: 1 }` (enforces one inventory record per user, product, and date-only expiry date, including at most one `null`-expiry record per user+product while allowing different products with `expiryDate: null`).
+  - Compound index on `{ userId: 1, expiryDate: 1 }` (supports Phase 8 expiry alert queries).
+  - Compound index on `{ userId: 1, storageLocation: 1 }` (supports storage-location filtering).
+  - Index on `{ productId: 1 }` (supports `GroceryItem` deletion referential-integrity checks).
 
 ---
 

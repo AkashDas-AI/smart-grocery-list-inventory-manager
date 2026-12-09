@@ -16,7 +16,7 @@
 | Phase 4 | MongoDB Connection | COMPLETED | Phase 3 |
 | Phase 5 | Authentication | COMPLETED | Phase 2, Phase 3, Phase 4 |
 | Phase 6 | Grocery Item CRUD | COMPLETED | Phase 4, Phase 5 |
-| Phase 7 | Inventory Quantity Updates | Not Started | Phase 6 |
+| Phase 7 | Inventory Quantity Updates | IN PROGRESS | Phase 6 |
 | Phase 8 | Low-stock and Expiry Alerts | Not Started | Phase 6, Phase 7 |
 | Phase 9 | Dashboard and Filters | Not Started | Phase 6, Phase 7, Phase 8 |
 | Phase 10 | UI Polishing | Not Started | Phase 2–9 |
@@ -124,11 +124,15 @@
   - Unauthenticated requests are rejected with `401`, and Phase 7 `Inventory` deletion referential integrity is guarded.
 
 ### Phase 7 – Inventory Quantity Updates
-- **Status:** Not Started
+- **Status:** IN PROGRESS (Task 1 implemented & controlled-tested; Task 2 pending)
 - **Dependencies:** Phase 6
 - **Objectives:**
-  - Implement dedicated quantity increment/decrement/restock workflows.
+  - Implement the `Inventory` schema/model and foundational user-scoped CRUD API (Task 1).
+  - Implement dedicated quantity increment/decrement/restock workflows and `Transaction` audit logging (Task 2).
   - Enforce non-negative quantity validation and consistent state updates in UI and DB.
+- **Task Status:**
+  - Task 1: `Inventory` Model & `/api/v1/inventory` Foundational API (`COMPLETED`)
+  - Task 2: Quantity Update Workflows & `Transaction` History (`NOT STARTED`)
 - **Acceptance Criteria:**
   - Quantities update accurately in both frontend state and MongoDB.
   - Invalid/negative quantity updates are prevented.

@@ -1109,3 +1109,21 @@
 - **Phase Status:**
   - **Phase 6 – Grocery Item CRUD:** `COMPLETED`
   - **Phase 7 – Inventory Quantity Updates:** `Not Started`
+
+---
+
+## 2026-12-09 — Phase 7 Task 1: Inventory Model and Backend API Foundation
+
+- **Summary:** Implemented the user-owned `Inventory` Mongoose model and the foundational `/api/v1/inventory` CRUD API with strict JWT ownership isolation, date-only expiry normalization, and controlled automated backend tests.
+- **Files Created & Modified:**
+  - `server/src/models/Inventory.js` — `Inventory` schema (`userId`, `productId`, `quantity`, `minimumStock`, `storageLocation`, `purchasePrice`, `expiryDate`, `timestamps`), `STORAGE_LOCATIONS` (`Fridge`, `Pantry`, `Freezer`, `Countertop`), `normalizeExpiryDate()` (UTC midnight date-only normalization), and 4 indexes (`{ userId: 1, productId: 1, expiryDate: 1 }` unique, `{ userId: 1, expiryDate: 1 }`, `{ userId: 1, storageLocation: 1 }`, `{ productId: 1 }`).
+  - `server/src/middleware/inventoryValidators.js` — `express-validator` rules for pagination, ObjectId `:id`, create, and partial `PATCH` updates.
+  - `server/src/controllers/inventoryController.js` — User-scoped CRUD (`listInventoryItems`, `getInventoryItemById`, `createInventoryItem`, `updateInventoryItem`, `deleteInventoryItem`), `GroceryItem` existence check (`404`), `11000` duplicate `(userId, productId, expiryDate)` `409` handling, and populated `product` metadata.
+  - `server/src/routes/inventoryRoutes.js` & `server/src/routes/v1/index.js` — Mounted protected `/api/v1/inventory` router (`router.use(protect)`).
+  - `server/tests/inventoryFoundation.test.mjs` — Controlled local test suite (`node:test` + `createApp()` with stubbed Mongoose persistence; no live MongoDB Atlas calls).
+- **Controlled Automated Test Results:**
+  - `node --test server/tests/inventoryFoundation.test.mjs`: **PASSED** (`3/3` tests: model validation & date-only normalization, schema index definitions, and API auth/validation/ownership isolation/CRUD/regression contracts).
+  - `node --test client/tests/groceryIntegration.test.mjs`: **PASSED** (`5/5` regression tests).
+  - **Limitation / Deferred:** Live MongoDB Atlas persistence and unique index enforcement remain for manual owner verification; `Transaction` model and stock-movement endpoints are deferred to Phase 7 Task 2.
+- **Next Recommended Implementation Step:**
+  - Review Phase 7 Task 1 deliverables and authorize Phase 7 Task 2 (`Transaction` model & stock-movement workflows) when ready.
