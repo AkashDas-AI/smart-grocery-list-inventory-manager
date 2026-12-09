@@ -105,9 +105,9 @@ export function MobileDrawer({ isOpen, onClose, triggerRef }) {
         tabIndex={-1}
         className="flex h-full w-72 max-w-[85vw] flex-col border-r border-border-subtle bg-surface-card shadow-elevated focus:outline-none"
       >
-        <div className="flex items-center justify-between pr-3">
+        <div className="flex items-center justify-between border-b border-border-subtle pr-3">
           <div className="flex-1 min-w-0">
-            <SidebarBrand />
+            <SidebarBrand className="border-b-0" />
           </div>
           <button
             ref={closeButtonRef}
@@ -123,7 +123,7 @@ export function MobileDrawer({ isOpen, onClose, triggerRef }) {
         <SidebarNav onNavigate={() => onCloseRef.current?.()} />
 
         <div className="border-t border-border-subtle px-5 py-3">
-          <p className="text-xs text-text-muted">Application Shell · Phase 2</p>
+          <p className="text-xs text-text-muted">Household Pantry Workspace</p>
         </div>
       </div>
     </div>

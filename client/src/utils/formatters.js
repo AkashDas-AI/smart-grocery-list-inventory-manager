@@ -23,3 +23,49 @@ export function formatCurrency(amount) {
 
   return inrCurrencyFormatter.format(numericValue);
 }
+
+const inDateFormatter = new Intl.DateTimeFormat('en-IN', {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+
+const inDateTimeFormatter = new Intl.DateTimeFormat('en-IN', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+/**
+ * Formats a date using the en-IN locale (e.g., "Wed, 9 Dec 2026").
+ * Returns '—' when the input cannot be parsed as a valid Date.
+ * @param {Date|string|number} [dateInput]
+ * @returns {string}
+ */
+export function formatDisplayDate(dateInput = new Date()) {
+  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+  return inDateFormatter.format(date);
+}
+
+/**
+ * Formats a timestamp with date and time using the en-IN locale.
+ * Returns '—' for null, undefined, blank, or invalid inputs.
+ * @param {Date|string|number|null|undefined} dateInput
+ * @returns {string}
+ */
+export function formatDateTime(dateInput) {
+  if (!dateInput) {
+    return '—';
+  }
+  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+  return inDateTimeFormatter.format(date);
+}

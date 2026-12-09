@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatCurrency } from '../src/utils/formatters.js';
+import {
+  formatCurrency,
+  formatDisplayDate,
+  formatDateTime,
+} from '../src/utils/formatters.js';
 import { INVENTORY_PRESET_OPTIONS } from '../src/features/inventory/constants.js';
 
 test('formatCurrency formats INR with en-IN Indian digit grouping', () => {
@@ -33,4 +37,20 @@ test('inventory preset descriptions use INR symbol and no USD symbol', () => {
     (p) => p.value === 'highValuePerishables'
   );
   assert.ok(highValue.description.includes('₹150'));
+});
+
+test('formatDisplayDate and formatDateTime format valid dates in en-IN and handle invalid inputs', () => {
+  const sample = new Date('2026-12-09T11:30:00.000Z');
+  const displayDate = formatDisplayDate(sample);
+  const dateTime = formatDateTime(sample);
+
+  assert.ok(displayDate.includes('2026'));
+  assert.ok(displayDate.includes('Dec'));
+  assert.ok(dateTime.includes('2026'));
+  assert.ok(dateTime.includes('Dec'));
+
+  assert.equal(formatDisplayDate('invalid-date'), '—');
+  assert.equal(formatDateTime(null), '—');
+  assert.equal(formatDateTime(''), '—');
+  assert.equal(formatDateTime('not-a-date'), '—');
 });

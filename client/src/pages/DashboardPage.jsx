@@ -14,6 +14,7 @@ import {
   LowStockCard,
   RecentActivityCard,
 } from '../features/dashboard/components';
+import { formatDisplayDate } from '../utils/formatters';
 import {
   fetchDashboardSummaryThunk,
   selectDashboardSummary,
@@ -46,16 +47,7 @@ export default function DashboardPage() {
     };
   }, [loadDashboard]);
 
-  const formattedDate = useMemo(
-    () =>
-      new Intl.DateTimeFormat('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      }).format(new Date()),
-    []
-  );
+  const formattedDate = useMemo(() => formatDisplayDate(new Date()), []);
 
   const summaryMetrics = useMemo(
     () => [

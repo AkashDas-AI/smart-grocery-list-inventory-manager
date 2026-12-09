@@ -5,9 +5,14 @@ import { NAV_ITEMS } from './navConfig';
 import { selectUnreadAlertCount } from '../store/slices/alertsSlice.js';
 import { cn } from '../utils/cn';
 
-export function SidebarBrand() {
+export function SidebarBrand({ className = '' }) {
   return (
-    <div className="flex h-16 items-center gap-3 border-b border-border-subtle px-5 shrink-0">
+    <div
+      className={cn(
+        'flex h-16 items-center gap-3 border-b border-border-subtle px-5 shrink-0',
+        className
+      )}
+    >
       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-700 text-white shadow-xs">
         <ShoppingBasket className="h-5 w-5" aria-hidden="true" />
       </div>
@@ -76,7 +81,7 @@ export function Sidebar() {
       <SidebarBrand />
       <SidebarNav />
       <div className="border-t border-border-subtle px-5 py-3">
-        <p className="text-xs text-text-muted">Application Shell · Phase 2</p>
+        <p className="text-xs text-text-muted">Household Pantry Workspace</p>
       </div>
     </aside>
   );

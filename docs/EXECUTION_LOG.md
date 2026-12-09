@@ -1383,3 +1383,20 @@
 - **Phase Status:**
   - **Phase 9 – Dashboard and Filters:** `COMPLETED`
   - **Phase 10 – UI Polishing:** `Not Started` (ready to begin)
+
+---
+
+## 2026-12-09 — Phase 10 Task 1: Application Shell, Copy, and INR/Locale Consistency
+
+- **Implementation Summary:**
+  - Replaced stale `"Application Shell · Phase 2"` footer text in `client/src/layouts/Sidebar.jsx` and `client/src/layouts/MobileDrawer.jsx` with `"Household Pantry Workspace"`.
+  - Updated `SidebarBrand` to accept `className` and moved the header divider border to the full drawer header row in `MobileDrawer.jsx` so it spans across the close-button area cleanly.
+  - Replaced Lucide `DollarSign` with `IndianRupee` in `client/src/features/shopping-list/components/ShoppingListSummary.jsx` on the `Estimated Total` card while preserving `formatCurrency()`.
+  - Added `formatDisplayDate()` and `formatDateTime()` (`en-IN` locale) to `client/src/utils/formatters.js` and updated `client/src/pages/DashboardPage.jsx` and `client/src/features/alerts/components/AlertList.jsx` to use them consistently.
+- **Verification Evidence:**
+  - Added unit tests for `formatDisplayDate` and `formatDateTime` in `client/tests/formatters.test.mjs`.
+  - Ran `node --test client/tests/*.test.mjs`: `22/22` tests passed.
+  - Ran `npm --prefix client run build`: production build succeeded (`7.55s`).
+  - Verified zero remaining `"Application Shell"`, `DollarSign`, or `en-US` occurrences in `client/src`.
+- **Phase Status:**
+  - **Phase 10 – UI Polishing:** `IN PROGRESS` (Task 1 completed; Tasks 2–3 pending)

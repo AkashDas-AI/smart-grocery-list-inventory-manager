@@ -10,25 +10,13 @@ import {
 import { Card, Badge, Button } from '../../../components/ui';
 import { ALERT_TYPE_META } from '../constants';
 import { cn } from '../../../utils/cn';
+import { formatDateTime } from '../../../utils/formatters';
 
 const TYPE_ICON = {
   LOW_STOCK: AlertTriangle,
   EXPIRING_SOON: Clock,
   EXPIRED: AlertOctagon,
 };
-
-function formatAlertDate(isoString) {
-  if (!isoString) return '—';
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
 
 export function AlertList({
   alerts,
@@ -113,7 +101,7 @@ export function AlertList({
                       )}
                     </>
                   )}
-                  <span>Updated: {formatAlertDate(alert.updatedAt || alert.createdAt)}</span>
+                  <span>Updated: {formatDateTime(alert.updatedAt || alert.createdAt)}</span>
                 </div>
               </div>
             </div>
