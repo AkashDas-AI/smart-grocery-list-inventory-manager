@@ -1,15 +1,13 @@
-import apiClient from './apiClient';
+import apiClient from './apiClient.js';
 
 /**
  * Fetches paginated grocery catalogue items from the backend API.
  * @param {{ page?: number, limit?: number, search?: string, category?: string }} [params]
  */
-export async function fetchGroceryItems({
-  page = 1,
-  limit = 10,
-  search = '',
-  category = '',
-} = {}) {
+export async function fetchGroceryItems(
+  { page = 1, limit = 10, search = '', category = '' } = {},
+  { signal } = {}
+) {
   const queryParams = { page, limit };
 
   if (search && search.trim()) {
@@ -21,6 +19,7 @@ export async function fetchGroceryItems({
 
   const response = await apiClient.get('/v1/grocery-items', {
     params: queryParams,
+    signal,
   });
   return response.data.data;
 }

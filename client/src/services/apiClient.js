@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getStoredToken, clearStoredToken } from './tokenStorage';
+import { getStoredToken, clearStoredToken } from './tokenStorage.js';
 
 const DEFAULT_TIMEOUT_MS = 10000;
 
@@ -49,7 +49,7 @@ export function normalizeApiError(error) {
  * Uses VITE_API_BASE_URL when set, falling back to `/api` (Vite dev proxy).
  */
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: import.meta.env?.VITE_API_BASE_URL || '/api',
   timeout: DEFAULT_TIMEOUT_MS,
   headers: {
     'Content-Type': 'application/json',

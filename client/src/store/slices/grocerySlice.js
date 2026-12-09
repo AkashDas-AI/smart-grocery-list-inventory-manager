@@ -4,18 +4,18 @@ import {
   createGroceryItem,
   updateGroceryItem,
   deleteGroceryItem,
-} from '../../services/groceryService';
+} from '../../services/groceryService.js';
 import {
   GROCERY_CATEGORIES,
   GROCERY_UNITS,
   DEFAULT_GROCERY_PAGE_SIZE,
-} from '../../features/grocery/constants';
+} from '../../features/grocery/constants.js';
 
 export const fetchGroceryItemsThunk = createAsyncThunk(
   'grocery/fetchItems',
-  async (params = {}, { rejectWithValue }) => {
+  async (params = {}, { rejectWithValue, signal }) => {
     try {
-      return await fetchGroceryItems(params);
+      return await fetchGroceryItems(params, { signal });
     } catch (error) {
       return rejectWithValue(
         error?.message || 'Failed to load grocery catalogue items.'
@@ -77,6 +77,7 @@ const initialState = {
   units: GROCERY_UNITS,
   status: 'idle',
   error: null,
+  activeFetchRequestId: null,
   mutationStatus: 'idle',
   mutationError: null,
 };
@@ -91,17 +92,29 @@ const grocerySlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchGroceryItemsThunk.pending, (state) => {
+      .addCase(fetchGroceryItemsThunk.pending, (state, action) => {
+        state.activeFetchRequestId = action.meta.requestId;
         state.status = 'loading';
         state.error = null;
       })
       .addCase(fetchGroceryItemsThunk.fulfilled, (state, action) => {
+        if (state.activeFetchRequestId !== action.meta.requestId) {
+          return;
+        }
+        state.activeFetchRequestId = null;
         state.status = 'succeeded';
         state.items = action.payload?.items ?? [];
         state.pagination = action.payload?.pagination ?? initialState.pagination;
         state.error = null;
       })
       .addCase(fetchGroceryItemsThunk.rejected, (state, action) => {
+        if (
+          action.meta.aborted ||
+          state.activeFetchRequestId !== action.meta.requestId
+        ) {
+          return;
+        }
+        state.activeFetchRequestId = null;
         state.status = 'failed';
         state.error =
           action.payload || 'Failed to load grocery catalogue items.';

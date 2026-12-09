@@ -7,8 +7,9 @@ import {
   Apple,
   ChevronLeft,
   ChevronRight,
+  X,
 } from 'lucide-react';
-import { Button, Input, Select, Card } from '../components/ui';
+import { Button, Input, Select, Card, Badge } from '../components/ui';
 import {
   PageHeader,
   EmptyState,
@@ -47,20 +48,24 @@ export default function GroceryCataloguePage() {
   const [editingItem, setEditingItem] = useState(null);
   const [deletingItem, setDeletingItem] = useState(null);
 
-  // Debounce search input to avoid firing an API request on every keystroke
+  // Debounce search input; skip redundant state updates when trimmed query is unchanged
   useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === debouncedSearch) {
+      return undefined;
+    }
+
     const timer = setTimeout(() => {
-      const trimmed = searchInput.trim();
       setDebouncedSearch(trimmed);
       setPage(1);
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, debouncedSearch]);
 
   const loadCatalogue = useCallback(
     (targetPage = page) => {
-      dispatch(
+      return dispatch(
         fetchGroceryItemsThunk({
           page: targetPage,
           limit: DEFAULT_GROCERY_PAGE_SIZE,
@@ -73,7 +78,10 @@ export default function GroceryCataloguePage() {
   );
 
   useEffect(() => {
-    loadCatalogue(page);
+    const requestPromise = loadCatalogue(page);
+    return () => {
+      requestPromise.abort();
+    };
   }, [loadCatalogue, page]);
 
   const hasActiveFilters = Boolean(searchInput.trim() || selectedCategory);
@@ -169,6 +177,48 @@ export default function GroceryCataloguePage() {
             </Button>
           </div>
         </div>
+
+        {(debouncedSearch || selectedCategory) && (
+          <div
+            className="mt-3 flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3 text-xs"
+            aria-label="Active catalogue filters"
+          >
+            <span className="font-medium text-text-secondary">Active filters:</span>
+            {debouncedSearch && (
+              <Badge variant="neutral" size="sm" className="gap-1.5 pr-1.5">
+                <span>Search: &ldquo;{debouncedSearch}&rdquo;</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput('');
+                    setDebouncedSearch('');
+                    setPage(1);
+                  }}
+                  aria-label="Clear search filter"
+                  className="rounded-full p-0.5 text-text-muted hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 cursor-pointer"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </Badge>
+            )}
+            {selectedCategory && (
+              <Badge variant="primary" size="sm" className="gap-1.5 pr-1.5">
+                <span>Category: {selectedCategory}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory('');
+                    setPage(1);
+                  }}
+                  aria-label="Clear category filter"
+                  className="rounded-full p-0.5 text-primary-700 hover:bg-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 cursor-pointer"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </Badge>
+            )}
+          </div>
+        )}
       </Card>
 
       {/* Catalogue States: Loading, Error, List, or Empty */}
@@ -181,7 +231,10 @@ export default function GroceryCataloguePage() {
           onRetry={() => loadCatalogue(page)}
         />
       ) : products.length > 0 ? (
-        <div className="space-y-4">
+        <div
+          className={isLoading ? 'space-y-4 opacity-70 transition-opacity' : 'space-y-4'}
+          aria-busy={isLoading}
+        >
           <ProductCatalogueList
             products={products}
             onEdit={handleOpenEdit}
