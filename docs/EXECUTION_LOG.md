@@ -1041,3 +1041,23 @@
   - All 8 units (`pcs`, `kg`, `g`, `L`, `ml`, `loaf`, `bottle`, `pack`) accepted (`201`); invalid unit (`"box"`) rejected (`400`).
   - Duplicate barcode (`409`), category filter (`?category=Protein & Meat`), CRUD (`GET`, `PATCH`, `DELETE`), `/api/health` (`200`), `/api/ready` (`200`), and `/api/v1/auth/me` (`200`) all passed.
   - All temporary test records cleaned up from MongoDB Atlas.
+
+---
+
+## 2026-12-09 — Phase 6 Task 2: Frontend Grocery Catalogue Integration and CRUD
+
+- **Summary:** Connected the React Grocery Catalogue UI (`/grocery`) to the authenticated `/api/v1/grocery-items` backend API with Redux Toolkit async thunks, create/edit/delete modals, server-side search/category filtering, and server-side pagination.
+- **Files Created & Modified:**
+  - `client/src/features/grocery/constants.js` — Canonical `GROCERY_CATEGORIES` (7), `GROCERY_UNITS` (8), `DEFAULT_GROCERY_PAGE_SIZE` (`10`), `MAX_SHELF_LIFE_DAYS` (`3650`), and `MAX_TAGS_COUNT` (`20`).
+  - `client/src/services/groceryService.js` — Reuses `apiClient` (existing Bearer/401 interceptors) for `fetchGroceryItems`, `fetchGroceryItemById`, `createGroceryItem`, `updateGroceryItem`, and `deleteGroceryItem`.
+  - `client/src/store/slices/grocerySlice.js` — Added `fetchGroceryItemsThunk`, `createGroceryItemThunk`, `updateGroceryItemThunk`, `deleteGroceryItemThunk`, `clearGroceryMutationError`, loading/mutation states, and `pagination` state. Removed static demo fallback from live state.
+  - `client/src/features/grocery/components/ProductCatalogueList.jsx` — Added `Edit` and `Delete` actions (desktop table & mobile cards) and nullable shelf-life/tag/generic-name formatting.
+  - `client/src/features/grocery/components/ProductFormModal.jsx` — Upgraded to support Create and Edit modes, client-side validation aligned with backend rules, comma-separated tag parsing, blank barcode -> `null` normalization, server error display, and `loading` state.
+  - `client/src/features/grocery/components/DeleteProductModal.jsx` & `client/src/features/grocery/components/index.js` — Added confirmation modal for permanent catalogue item deletion.
+  - `client/src/pages/GroceryCataloguePage.jsx` — Wired live Redux fetching, 300ms debounced search, category filter, `LoadingState`, `ErrorState` (with retry), `EmptyState` (filtered vs empty catalogue), and server-side pagination controls with automatic page-step-back on deleting the last item on `page > 1`.
+- **Verification Results:**
+  - `npm run build`: **PASSED** (`vite v6.4.6`, `✓ 2157 modules transformed`, `0` large-chunk warnings, `✓ built in 6.53s`).
+  - Live Atlas-backed Chrome E2E on `/grocery`: **PASSED** (registration + `/grocery` navigation, empty state without `Demo Preview` badge, client-side validation, `Create` `201` with `Protein & Meat`, `Edit` `200`, search + category filter + `Clear Active Filters`, server-side pagination `page 1 of 2` -> `Next` -> `page 2 of 2`, `Delete` on page 2 stepping back to page 1, and `Delete` retest with **0** browser console errors/warnings after fixing `Button` `loading` prop).
+  - Temporary test user (`CLEANUP_USERS:1`) and test items cleaned up from MongoDB Atlas.
+- **Next Recommended Implementation Step:**
+  - Review Phase 6 Task 2 deliverables and authorize formal Phase 6 closure or Task 3 when ready.
