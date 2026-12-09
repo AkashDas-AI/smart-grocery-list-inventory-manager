@@ -1127,3 +1127,23 @@
   - **Limitation / Deferred:** Live MongoDB Atlas persistence and unique index enforcement remain for manual owner verification; `Transaction` model and stock-movement endpoints are deferred to Phase 7 Task 2.
 - **Next Recommended Implementation Step:**
   - Review Phase 7 Task 1 deliverables and authorize Phase 7 Task 2 (`Transaction` model & stock-movement workflows) when ready.
+
+---
+
+## 2026-12-09 — Phase 7 Task 2: Inventory Quantity Management and Transaction Handling
+
+- **Summary:** Implemented the `Transaction` Mongoose model, atomic Mongoose session transaction handling (`session.withTransaction()`), and `/api/v1/inventory/:id/transactions` (`POST` & `GET`) endpoints with strict input validation, ownership isolation, and controlled automated tests.
+- **Files Created & Modified:**
+  - `server/src/models/Transaction.js` — `Transaction` schema (`userId`, `inventoryId`, `productId`, `type`, `quantityChange`, `previousQuantity`, `newQuantity`, `note`, `timestamps`), `TRANSACTION_TYPES` (`ADD`, `CONSUME`, `RESTOCK`, `ADJUST`, `EXPIRED_REMOVAL`), and indexes (`{ userId: 1, createdAt: -1 }`, `{ inventoryId: 1, createdAt: -1 }`).
+  - `server/src/middleware/inventoryValidators.js` — `recordInventoryTransactionValidator` and `listInventoryTransactionsValidator` (whitelisting `type`, `quantity`, `targetQuantity`, `note`; rejecting unexpected fields including `userId`; requiring `targetQuantity` for `ADJUST` and `quantity > 0` for other types).
+  - `server/src/controllers/inventoryController.js` — `recordInventoryTransaction` (`POST /:id/transactions`) using `mongoose.startSession()` + `session.withTransaction()` for atomic inventory update + transaction creation (returning `503` if MongoDB is standalone instead of a replica set) and `listInventoryTransactions` (`GET /:id/transactions`).
+  - `server/src/routes/inventoryRoutes.js` — Mounted `GET` & `POST /:id/transactions` behind `protect`.
+  - `server/tests/inventoryTransactions.test.mjs` — Controlled local test suite (`node:test` + `createApp()` with stubbed Mongoose persistence & rollback simulation; no live Atlas calls).
+- **Controlled Automated Test Results:**
+  - `node --test server/tests/inventoryTransactions.test.mjs server/tests/inventoryFoundation.test.mjs`: **PASSED** (`5/5` tests passed: `Transaction` validation & indexes, `ADD`/`RESTOCK`/`CONSUME`/`ADJUST` inc+dec/`EXPIRED_REMOVAL`, insufficient stock `400`, zero/negative/invalid/unexpected fields `400`, missing & cross-user `404`, rollback on `Transaction.create` & `inventory.save` failures, `503` on non-replica-set MongoDB, `GET /:id/transactions`, plus all 3 foundation tests).
+  - `node --test client/tests/groceryIntegration.test.mjs`: **PASSED** (`5/5` regression tests).
+  - **Limitation / Deferred:** Live MongoDB Atlas replica-set transaction execution remains for manual owner verification; frontend inventory quantity UI is deferred to Phase 7 Task 3.
+- **Implementation Commit:**
+  - `8bfa157df95702f4efaa355fa08a716e53e5172c` — `feat(inventory): implement Transaction model and atomic quantity operations`
+- **Next Recommended Implementation Step:**
+  - Review Phase 7 Task 2 deliverables and authorize Phase 7 Task 3 (Frontend Inventory Management & Quantity Updates) when ready.

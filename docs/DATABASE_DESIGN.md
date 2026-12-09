@@ -119,23 +119,23 @@ The application uses **MongoDB Atlas** with **Mongoose** as its ODM. The databas
 
 ---
 
-### 5. `transactions`
-- **Purpose & Responsibilities:** Records an immutable audit trail of inventory stock movements (restocks, consumption, manual adjustments, and shopping-list checkoffs).
-- **User Ownership:** Scoped to a user via `userId`. Users can only view their own stock movement history.
-- **Important Fields & Data Types:**
+### 5. `transactions` *(Implemented — Phase 7 Task 2: `server/src/models/Transaction.js`)*
+- **Purpose & Responsibilities:** Records an immutable audit trail of inventory stock movements (`ADD`, `CONSUME`, `RESTOCK`, `ADJUST`, `EXPIRED_REMOVAL`). Written atomically alongside `inventories.quantity` updates inside a Mongoose session transaction (`session.withTransaction()`), which requires a MongoDB replica set (such as MongoDB Atlas) and returns `503` rather than falling back to non-atomic writes if unsupported.
+- **User Ownership:** Scoped to a user via `userId` derived from `req.user.id`. Users can only record and view their own stock movement history.
+- **Fields & Data Types:**
   - `_id`: `ObjectId` (primary key)
   - `userId`: `ObjectId` (required, references `users._id`)
   - `inventoryId`: `ObjectId` (required, references `inventories._id`)
   - `productId`: `ObjectId` (required, references `groceryitems._id`)
-  - `type`: `String` (required enum, e.g., `ADD`, `CONSUME`, `RESTOCK`, `ADJUST`, `EXPIRED_REMOVAL`)
-  - `quantityChange`: `Number` (required, non-zero delta or positive magnitude paired with `type`)
-  - `previousQuantity`: `Number` (required, `>= 0`)
-  - `newQuantity`: `Number` (required, `>= 0`)
-  - `reason`: `String` (optional notes)
-  - `createdAt`: `Date` (auto-managed timestamp of movement)
+  - `type`: `String` (required enum: `ADD`, `CONSUME`, `RESTOCK`, `ADJUST`, `EXPIRED_REMOVAL`)
+  - `quantityChange`: `Number` (required, finite `> 0`, max `1,000,000`; positive magnitude of the operation, e.g., `Math.abs(newQuantity - previousQuantity)` for `ADJUST`)
+  - `previousQuantity`: `Number` (required, finite `>= 0`, max `1,000,000`)
+  - `newQuantity`: `Number` (required, finite `>= 0`, max `1,000,000`)
+  - `note`: `String` (optional, trimmed, `maxlength: 300`, default `""`)
+  - `createdAt` / `updatedAt`: `Date` (auto-managed via `timestamps: true`)
 - **Relationships & References:** Belongs to `users` (`userId`); references `inventories` (`inventoryId`) and `groceryitems` (`productId`).
-- **Validation Rules:** Valid movement `type` enum; `previousQuantity >= 0` and `newQuantity >= 0`; `quantityChange` required.
-- **Indexes:** Compound index on `(userId, createdAt)` (descending) and `(inventoryId, createdAt)` for chronological movement history.
+- **Validation Rules:** Valid movement `type` enum; `quantityChange > 0`; `previousQuantity >= 0` and `newQuantity >= 0`; `ADJUST` requires `targetQuantity` differing from `previousQuantity`; `ADD`/`RESTOCK`/`CONSUME`/`EXPIRED_REMOVAL` require `quantity > 0`; unexpected request fields rejected with `400`.
+- **Indexes:** Compound index on `{ userId: 1, createdAt: -1 }` and `{ inventoryId: 1, createdAt: -1 }` for chronological movement history.
 
 ---
 
