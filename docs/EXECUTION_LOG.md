@@ -1237,3 +1237,26 @@
   - `ffa1e93e049ac60007e3df1f416d9e27a13444a9` — `feat(alerts): implement alert feed, unread count, read, and dismiss APIs`
 - **Next Recommended Implementation Step:**
   - Review Phase 8 Task 2 deliverables and authorize Phase 8 Task 3 (Frontend Alerts Integration) when ready.
+
+---
+
+## 2026-12-09 — Phase 8 Task 3: Frontend Alerts Integration
+
+- **Summary:** Connected the React Alerts interface (`/alerts`), `TopHeader` notification bell, and `Sidebar` navigation badge to the authenticated `/api/v1/alerts` backend APIs with Redux Toolkit async thunks, type/read-status filtering, server-side pagination, and mark-as-read / dismiss lifecycle actions.
+- **Files Created & Modified:**
+  - `client/src/features/alerts/constants.js` — `ALERT_TYPES`, `ALERT_TYPE_META` (`LOW_STOCK`, `EXPIRING_SOON`, `EXPIRED` labels, badge variants, and icon tones), and `DEFAULT_ALERTS_PAGE_SIZE = 10`.
+  - `client/src/services/alertService.js` — Reuses `apiClient` for `fetchAlerts`, `fetchAlertCounts`, `markAlertAsRead`, and `dismissAlert` (with `AbortSignal` support).
+  - `client/src/store/slices/alertsSlice.js` — Replaced static `DEMO_ALERTS` with live async thunks (`fetchAlertsThunk`, `fetchAlertCountsThunk`, `markAlertAsReadThunk`, `dismissAlertThunk`), `activeFetchRequestId` race guard, per-alert `pendingActionById` tracking, `unreadCount`/`activeCount`, and `logout` state reset.
+  - `client/src/features/alerts/components/AlertFilterBar.jsx` & `AlertList.jsx` — Added backend `type` tabs + `Read Status` filter, visual distinctions per alert type & `Unread`/`Read` badges, product/inventory metadata, and `Mark as Read` / `Dismiss` actions.
+  - `client/src/pages/AlertsPage.jsx` — Removed `Demo Preview` badge & demo data; wired live counts, `LoadingState`, `ErrorState` with retry, `EmptyState`, status/error banners, and server-side pagination with page-step-back on dismissing the last item on `page > 1`.
+  - `client/src/layouts/AppLayout.jsx`, `TopHeader.jsx`, `Sidebar.jsx`, `InventoryPage.jsx` — Loaded unread counts on authenticated shell mount, replaced the disabled header bell placeholder with an interactive `/alerts` button + unread badge, added sidebar `Alerts` unread pill, and refreshed alert counts after inventory mutations.
+  - `client/src/services/authService.js` & `client/src/store/slices/authSlice.js` — Added explicit `.js` ESM extensions for Node test compatibility.
+  - `client/tests/alertsIntegration.test.mjs` — Controlled automated frontend tests (`node:test` + mocked `apiClient` adapter).
+- **Automated Test & Build Results:**
+  - `node --test client/tests/alertsIntegration.test.mjs client/tests/inventoryIntegration.test.mjs client/tests/groceryIntegration.test.mjs`: **PASSED** (`12/12` tests passed: `alertService` endpoints/params/signals, `alertsSlice` loading/error/empty/pagination/race-guard, read/dismiss lifecycle & unread-count updates, `logout` reset, plus 9 inventory & grocery regression tests).
+  - `npm run build`: **PASSED** (`vite v6.4.6`, `✓ 2163 modules transformed`, `0` large-chunk warnings, `✓ built in 5.93s`).
+  - **Limitation:** React Testing Library / Vitest is not yet installed in `client/package.json` (scheduled for Phase 11); controlled integration tests used `node:test`. Live Chrome & Atlas verification remain for the project owner.
+- **Implementation Commit:**
+  - `f463ca3d54b63d13b119585c40a51aa5af5cb856` — `feat(alerts): integrate frontend alerts feed, unread counts, and lifecycle UI`
+- **Next Recommended Implementation Step:**
+  - Review Phase 8 Task 3 deliverables and perform owner Chrome verification before formal Phase 8 closure.
