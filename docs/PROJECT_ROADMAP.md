@@ -16,7 +16,7 @@
 | Phase 4 | MongoDB Connection | COMPLETED | Phase 3 |
 | Phase 5 | Authentication | COMPLETED | Phase 2, Phase 3, Phase 4 |
 | Phase 6 | Grocery Item CRUD | COMPLETED | Phase 4, Phase 5 |
-| Phase 7 | Inventory Quantity Updates | IN PROGRESS | Phase 6 |
+| Phase 7 | Inventory Quantity Updates | COMPLETED | Phase 6 |
 | Phase 8 | Low-stock and Expiry Alerts | Not Started | Phase 6, Phase 7 |
 | Phase 9 | Dashboard and Filters | Not Started | Phase 6, Phase 7, Phase 8 |
 | Phase 10 | UI Polishing | Not Started | Phase 2–9 |
@@ -124,19 +124,19 @@
   - Unauthenticated requests are rejected with `401`, and Phase 7 `Inventory` deletion referential integrity is guarded.
 
 ### Phase 7 – Inventory Quantity Updates
-- **Status:** IN PROGRESS (Tasks 1–3 implemented & automated-tested; awaiting formal Phase 7 review & closure)
+- **Status:** COMPLETED (Tasks 1–3 implemented, automated-tested, and manually verified by the project owner; formally closed on 2026-12-09)
 - **Dependencies:** Phase 6
 - **Objectives:**
   - Implement the `Inventory` schema/model and foundational user-scoped CRUD API (Task 1).
   - Implement dedicated quantity increment/decrement/restock/adjust/expired-removal workflows and `Transaction` audit logging (Task 2).
   - Implement frontend inventory management & quantity-update UI (Task 3).
-- **Task Status:**
+- **Completed Tasks (Tasks 1–3):**
   - Task 1: `Inventory` Model & `/api/v1/inventory` Foundational API (`COMPLETED`)
   - Task 2: Inventory Quantity Management & Atomic `Transaction` Handling (`COMPLETED`)
   - Task 3: Frontend Inventory Management, Quantity Operations & Transaction History UI (`COMPLETED`)
 - **Acceptance Criteria:**
-  - Quantities update accurately in both frontend state and MongoDB.
-  - Invalid/negative quantity updates are prevented.
+  - Quantities update atomically in both frontend Redux state and MongoDB Atlas via Mongoose session transactions.
+  - Invalid/negative quantity updates and insufficient-stock deductions are prevented.
 
 ### Phase 8 – Low-stock and Expiry Alerts
 - **Status:** Not Started

@@ -1172,3 +1172,30 @@
   - `14f32513127434e04f3831490323120b68f68244` — `feat(inventory): integrate frontend inventory CRUD, quantity ops, and history`
 - **Next Recommended Implementation Step:**
   - Review Phase 7 Task 3 deliverables and perform owner verification before formal Phase 7 closure.
+
+---
+
+## 2026-12-09 — Phase 7 Formal Closure: Inventory Quantity Updates
+
+- **Summary:** Formally closed **Phase 7 – Inventory Quantity Updates** on `main` following completion of Tasks 1–3, automated test verification, and live Atlas/API/Chrome verification by the project owner.
+- **Accepted Tasks & Commit History (`main`, Author: `Akash Das`):**
+  - **Task 1 – Inventory Model and Backend API:**
+    - `eae304364be1ebccc16aa42f923e1c74a84c0ba7` — `feat(inventory): implement Inventory model and foundational CRUD API`
+    - `76ba2362689792bd1cb85f48ca7e955f1f0afdd0` — `docs(inventory): document Inventory schema, indexes, and Task 1 tests`
+  - **Task 2 – Quantity Management and Transaction Handling:**
+    - `8bfa157df95702f4efaa355fa08a716e53e5172c` — `feat(inventory): implement Transaction model and atomic quantity operations`
+    - `e570505accaf48f0c312ea769625fef58dedaa88` — `docs(inventory): document Transaction schema, atomic operations, and Task 2 tests`
+  - **Task 3 – Frontend Inventory Integration:**
+    - `14f32513127434e04f3831490323120b68f68244` — `feat(inventory): integrate frontend inventory CRUD, quantity ops, and history`
+    - `966101647c057e5ebca178b2fec575e7cb67a53a` — `docs(inventory): document frontend inventory CRUD, quantity ops, and history`
+- **Automated Test & Build Evidence (Controlled Environment):**
+  - Backend automated tests (`node --test server/tests/inventoryTransactions.test.mjs server/tests/inventoryFoundation.test.mjs`): **PASSED** (`5/5` tests covering `Inventory` & `Transaction` validation/indexes, auth/ownership isolation, all 5 operation types, insufficient-stock & invalid-input rejections, and atomic rollback on simulated failures).
+  - Frontend automated tests (`node --test client/tests/inventoryIntegration.test.mjs client/tests/groceryIntegration.test.mjs`): **PASSED** (`9/9` tests covering `inventoryService`, `inventorySlice` race guards/CRUD/5 transaction types/`ADJUST` `targetQuantity`, failed transaction safety, `401` handling, and 5 grocery regression tests).
+  - Frontend production build (`npm run build`): **PASSED** (`vite v6.4.6`, `✓ 2162 modules transformed`, `✓ built in 7.06s`).
+- **Owner-Performed Live Verification Evidence:**
+  - **Task 1:** Live MongoDB Atlas CRUD verification passed.
+  - **Task 2:** All five transaction types (`ADD`, `RESTOCK`, `CONSUME`, `ADJUST`, `EXPIRED_REMOVAL`), transaction history, insufficient-stock protection, data consistency, and authentication checks manually verified through the live Atlas-backed API.
+  - **Task 3:** Inventory interface, editing, all five quantity operations, transaction history, and deletion manually verified in Chrome by the project owner.
+- **Phase Status:**
+  - **Phase 7 – Inventory Quantity Updates:** `COMPLETED`
+  - **Phase 8 – Low-stock and Expiry Alerts:** `Not Started`
