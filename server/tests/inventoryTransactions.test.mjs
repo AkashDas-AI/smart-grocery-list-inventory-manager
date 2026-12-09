@@ -7,6 +7,7 @@ import { createApp } from '../src/app.js';
 import User from '../src/models/User.js';
 import Inventory from '../src/models/Inventory.js';
 import Transaction, { TRANSACTION_TYPES } from '../src/models/Transaction.js';
+import Notification from '../src/models/Notification.js';
 
 const TEST_JWT_SECRET = 'controlled-tx-test-jwt-secret-key-32b';
 
@@ -184,6 +185,8 @@ test('Inventory transaction endpoint handles all operations, validation, ownersh
   const origTxCreate = Transaction.create;
   const origTxFind = Transaction.find;
   const origTxCount = Transaction.countDocuments;
+  const origNotifFind = Notification.find;
+  Notification.find = async () => [];
 
   User.findById = async (id) => {
     const s = String(id);
@@ -482,6 +485,7 @@ test('Inventory transaction endpoint handles all operations, validation, ownersh
     Transaction.create = origTxCreate;
     Transaction.find = origTxFind;
     Transaction.countDocuments = origTxCount;
+    Notification.find = origNotifFind;
     if (prevJwtSecret === undefined) {
       delete process.env.JWT_SECRET;
     } else {

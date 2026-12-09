@@ -6,6 +6,18 @@ import Inventory, {
 import GroceryItem from '../models/GroceryItem.js';
 import Transaction from '../models/Transaction.js';
 import {
+  syncAlertsForInventoryItem,
+  removeAlertsForInventoryItem,
+} from '../services/alertService.js';
+
+async function safeSyncAlerts(task) {
+  try {
+    await task();
+  } catch (error) {
+    console.error(`[AlertSync] ${error?.message || 'Alert synchronization failed'}`);
+  }
+}
+import {
   ALLOWED_INVENTORY_CREATE_FIELDS,
   ALLOWED_INVENTORY_UPDATE_FIELDS,
 } from '../middleware/inventoryValidators.js';
@@ -135,6 +147,10 @@ export const getInventoryItemById = asyncHandler(async (req, res) => {
     throw new AppError('Inventory item not found.', 404);
   }
 
+  await safeSyncAlerts(() =>
+    syncAlertsForInventoryItem(item, { userId: req.user.id })
+  );
+
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Inventory item retrieved successfully',
@@ -176,6 +192,9 @@ export const createInventoryItem = asyncHandler(async (req, res) => {
   }
 
   await item.populate('productId', PRODUCT_POPULATE_FIELDS);
+  await safeSyncAlerts(() =>
+    syncAlertsForInventoryItem(item, { userId: req.user.id })
+  );
 
   return sendSuccess(res, {
     statusCode: 201,
@@ -216,6 +235,10 @@ export const updateInventoryItem = asyncHandler(async (req, res) => {
     throw new AppError('Inventory item not found.', 404);
   }
 
+  await safeSyncAlerts(() =>
+    syncAlertsForInventoryItem(item, { userId: req.user.id })
+  );
+
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Inventory item updated successfully',
@@ -237,6 +260,13 @@ export const deleteInventoryItem = asyncHandler(async (req, res) => {
   if (!deletedItem) {
     throw new AppError('Inventory item not found.', 404);
   }
+
+  await safeSyncAlerts(() =>
+    removeAlertsForInventoryItem({
+      userId: req.user.id,
+      inventoryId: deletedItem._id,
+    })
+  );
 
   return sendSuccess(res, {
     statusCode: 200,
@@ -434,6 +464,9 @@ export const recordInventoryTransaction = asyncHandler(async (req, res) => {
   }
 
   await updatedInventory.populate('productId', PRODUCT_POPULATE_FIELDS);
+  await safeSyncAlerts(() =>
+    syncAlertsForInventoryItem(updatedInventory, { userId: req.user.id })
+  );
 
   return sendSuccess(res, {
     statusCode: 201,

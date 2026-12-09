@@ -10,6 +10,7 @@ import Inventory, {
   STORAGE_LOCATIONS,
   normalizeExpiryDate,
 } from '../src/models/Inventory.js';
+import Notification from '../src/models/Notification.js';
 
 const TEST_JWT_SECRET = 'controlled-test-jwt-secret-key-32bytes';
 
@@ -236,6 +237,10 @@ test('Inventory API enforces auth, validation, ownership isolation, and CRUD con
   const origInvCreate = Inventory.create;
   const origInvUpdate = Inventory.findOneAndUpdate;
   const origInvDelete = Inventory.findOneAndDelete;
+  const origNotifFind = Notification.find;
+  const origNotifDeleteMany = Notification.deleteMany;
+  Notification.find = async () => [];
+  Notification.deleteMany = async () => ({ deletedCount: 0 });
 
   let createdPayload = null;
   let simulateDuplicate = false;
@@ -513,6 +518,8 @@ test('Inventory API enforces auth, validation, ownership isolation, and CRUD con
     Inventory.create = origInvCreate;
     Inventory.findOneAndUpdate = origInvUpdate;
     Inventory.findOneAndDelete = origInvDelete;
+    Notification.find = origNotifFind;
+    Notification.deleteMany = origNotifDeleteMany;
     if (prevJwtSecret === undefined) {
       delete process.env.JWT_SECRET;
     } else {
