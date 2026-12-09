@@ -954,3 +954,30 @@
   - Authorize `49.47.154.100/32` if needed for live Atlas E2E verification, then perform formal Phase 5 closure.
 - **Next Recommended Implementation Step:**
   - Review Phase 5 Task 3 deliverables and authorize live IP update / formal Phase 5 closure.
+
+---
+
+## 2026-12-09 — Phase 5 Task 3 Follow-Through: Live Atlas Connectivity & E2E Auth Verification
+
+- **Summary:** Restored live MongoDB Atlas Network Access for the current development machine IPv4 address (`49.47.154.100/32`) on `JobTrackerCluster`, executed full end-to-end authentication verification in Chrome against the real Atlas-backed Express server, cleaned up temporary test user records, and confirmed the production frontend build and Git ignore protections.
+- **Atlas Network Access Restoration:**
+  - Verified current development machine public IPv4 (`49.47.154.100`).
+  - Added `49.47.154.100/32` (`Smart Grocery List dev machine`) to `JobTrackerCluster` Network Access and confirmed status **Active**.
+  - Preserved all four existing `/32` rules (`49.47.154.86/32`, `49.47.155.51/32`, `49.47.154.221/32`, `49.47.154.78/32`); no `0.0.0.0/0` wildcard rule or database user modifications were made.
+  - Verified live Atlas startup via `npm run dev`: `[server] MongoDB connected: ac-r7nu9yw-shard-00-00.uccwkny.mongodb.net/smart_grocery_manager` and `[server] Server running in development mode on port 5000`.
+  - Verified liveness & readiness endpoints: `GET /api/health` (`200 OK`: `{"success":true,"message":"Smart Grocery List API is running"}`) and `GET /api/ready` (`200 OK`: `{"success":true,"message":"Database connection is ready","data":{"database":"connected"}}`).
+- **Live Atlas-Backed Chrome E2E Authentication Verification (7/7 Passed, 0 Failed):**
+  1. Unauthenticated `/inventory` redirected to `/login`; public `/design-system` remained accessible.
+  2. Registered temporary user `Phase5 Live User` (`p5t3_live_1796786248247@example.com`) via `/register`: `POST /api/v1/auth/register` returned `201`, redirected to `/dashboard`, `TopHeader` displayed `Phase5 Live User` and `Log out`, `sessionStorage.getItem('smart_grocery_auth_token')` was populated, and `localStorage` remained empty.
+  3. `GuestOnlyRoute` redirected `/login` and `/register` to `/dashboard`; all 5 protected routes rendered; reloading `/inventory` triggered `GET /api/v1/auth/me` (`304` ETag cache hit) and preserved `/inventory`.
+  4. Logout cleared `sessionStorage` and navigated to `/login`; `/inventory` redirected to `/login`; wrong password returned `401` (`"Invalid email or password."`) without redirect loops; valid login returned `200` and redirected back to `/inventory`.
+  5. Duplicate email registration returned `409` and displayed `"An account with this email already exists."`.
+  6. Replacing `sessionStorage` token with an invalid token on `/dashboard` triggered `GET /api/v1/auth/me` `401`, cleared `sessionStorage`, and redirected cleanly to `/login`.
+  7. Browser console remained free of unexpected React or application errors.
+- **Cleanup & Build Verification:**
+  - Deleted temporary test user from MongoDB Atlas (`User.deleteMany({ email: /^p5t3_/ })`: `DELETED_COUNT: 1`, `REMAINING_TEST_USERS: 0`).
+  - Verified root production build (`npm run build`: `vite v6.4.6`, `✓ 2155 modules transformed`, `0` large-chunk warnings, `✓ built in 7.00s`).
+  - Verified `.env` remains ignored (`git check-ignore -v .env` -> `.gitignore:15:.env`).
+  - Zero source code defects were found; no application code changes were required.
+- **Next Recommended Implementation Step:**
+  - Perform Phase 5 Task 4 (Final Audit and Formal Closure) when authorized.
