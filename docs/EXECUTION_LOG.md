@@ -1416,3 +1416,27 @@
   - Ran `npm --prefix client run build`: production build succeeded.
 - **Phase Status:**
   - **Phase 10 – UI Polishing:** `IN PROGRESS` (Tasks 1–2 completed; awaiting owner Chrome verification and formal Phase 10 closure)
+
+---
+
+## 2026-12-09 — Phase 10 Formal Closure: UI Polishing
+
+- **Scope Completed:**
+  - **Task 1 — Application Shell, Copy, and INR/Locale Consistency (`6330526a92dd911957d129c414b480fe0cda8e2b`, `fix(ui): polish application shell and locale consistency`):**
+    - Removed stale `"Application Shell · Phase 2"` footer labels from `Sidebar.jsx` and `MobileDrawer.jsx`.
+    - Updated `MobileDrawer.jsx` header divider to span the full drawer width including the close-button area.
+    - Replaced `DollarSign` with `IndianRupee` in `ShoppingListSummary.jsx`.
+    - Standardized dashboard and alert date/time formatting to `en-IN` via `formatDisplayDate()` and `formatDateTime()`.
+    - Automated tests (`22/22`) and production build passed; project owner completed manual Chrome verification.
+  - **Task 2 — Final UI Polish and Design-System Consistency (`46a712245c1582b59e9c7d524cbee1993f106f84`, `refactor(ui): consolidate pagination and polish responsive interactions`):**
+    - Added reusable `PaginationBar` (`client/src/components/common/PaginationBar.jsx`, backed by `getPaginationMeta()` in `client/src/utils/pagination.js`) and integrated it into `GroceryCataloguePage.jsx`, `InventoryPage.jsx`, and `AlertsPage.jsx`.
+    - Improved long-content wrapping and mobile responsive layouts in `ProductCatalogueList.jsx`, `InventoryList.jsx`, `AlertList.jsx`, and `ShoppingListDetail.jsx`.
+    - Standardized accessible live-region feedback (`role="status"` + `aria-live="polite"`) on transient status and preview notices.
+    - Updated `docs/FRONTEND_DESIGN_SYSTEM.md`.
+    - Automated tests (`24/24`) and production build passed.
+  - **Task 3 — Owner Manual Verification & Final Acceptance:**
+    - Project owner completed manual Chrome verification across pagination, responsive layouts, and feedback messages and accepted Phase 10.
+- **Phase Status:**
+  - **Phase 10 – UI Polishing:** `COMPLETED`
+  - **Phase 11 – Testing and Debugging:** `Not Started`
+  - **Phase 12 – GitHub Upload and Documentation:** `Not Started`
