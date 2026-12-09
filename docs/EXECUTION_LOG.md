@@ -1455,3 +1455,18 @@
   - Ran `node --test client/tests/*.test.mjs`: `24/24` frontend regression tests passed (`819.79ms`).
 - **Phase Status:**
   - **Phase 11 – Testing and Debugging:** `IN PROGRESS` (Task 1 completed; Task 2 and formal closure pending)
+
+---
+
+## 2026-12-09 — Phase 11 Task 2: Frontend Authentication Tests and Testing Documentation
+
+- **Implementation Summary:**
+  - Created `client/tests/authIntegration.test.mjs` covering `tokenStorage` (`sessionStorage` persistence/clearing and safe non-browser fallback), `authService` (`/v1/auth/register`, `/v1/auth/login`, `/v1/auth/me`, and `AxiosError` propagation), and `authSlice` (initial unauthenticated state, login/register success & failure, `restoreSessionThunk` success/failure, and `logout`).
+  - Added `"test": "node --test tests/*.test.mjs"` to `client/package.json` and `"test": "npm --prefix server test && npm --prefix client test"` to root `package.json` with zero new dependencies.
+  - Created `docs/TESTING_DOCUMENTATION.md` documenting the `node:test` architecture, commands, coverage, mocking/isolation conventions, Task 1 timeout fix, known DOM-testing limitations, and observed final counts.
+- **Verification Evidence:**
+  - `npm test` (root): `19/19` backend + `27/27` frontend = `46/46` passed (`0` failed, `0` skipped).
+  - `npm --prefix client test`: `27/27` passed (`815.02ms`).
+  - `npm run build`: production build succeeded (`7.00s`).
+- **Phase Status:**
+  - **Phase 11 – Testing and Debugging:** `IN PROGRESS` (Tasks 1–2 completed; ready for formal Phase 11 closure)
