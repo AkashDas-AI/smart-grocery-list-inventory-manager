@@ -1,95 +1,50 @@
 # Technology Stack
 
-> **Project:** Smart Grocery List & Inventory Manager
-> **Author:** Akash Das
-> **Last Updated:** 2026-12-08
-> **Status:** Officially Approved Stack (Pre-Installation / Pre-Implementation)
+> **Project:** Smart Grocery List & Inventory Manager  
+> **Author:** Akash Das  
+> **Last Updated:** 2026-12-09  
+> **Status:** Implemented & Verified (Phases 1–11)
 
 ---
 
-## 1. Officially Approved Technology Stack
+## 1. Frontend (`client/package.json`)
 
-All technologies listed below are **officially approved** for this project. No dependencies have been installed yet, as implementation begins in Phase 1.
-
-### Frontend
-| Technology | Status | Role in Application |
+| Technology | Version | Role in Application |
 | :--- | :--- | :--- |
-| **React** | **Approved** | Component-based UI library for building interactive views and reusable components |
-| **Vite** | **Approved** | Fast development server and modern production bundler |
-| **Tailwind CSS** | **Approved** | Utility-first CSS framework for responsive, consistent styling |
-| **React Router DOM** | **Approved** | Client-side routing and protected route navigation |
-| **Redux Toolkit** | **Approved** | Centralized global state management (auth, inventory, lists, filters, alerts) |
-| **Axios** | **Approved** | HTTP client for communicating with the backend REST API and intercepting auth tokens |
-| **Lucide React** | **Approved** | Lightweight, consistent icon set for UI controls, categories, and alert badges |
-| **Recharts** | **Approved** | Data visualization library for dashboard charts and inventory analytics |
-
-### Backend
-| Technology | Status | Role in Application |
-| :--- | :--- | :--- |
-| **Node.js** | **Approved** | JavaScript runtime environment for the backend server |
-| **Express.js** | **Approved** | Web framework for RESTful routing, controllers, and middleware pipelines |
-| **Mongoose** | **Approved** | MongoDB ODM for schema definitions, validation, references, and indexes |
-| **MongoDB Atlas** | **Approved** | Cloud-hosted NoSQL database hosting the six application collections |
-| **JWT** | **Approved** | JSON Web Tokens for stateless API authentication |
-| **bcryptjs** | **Approved** | Password hashing library for securing user credentials |
-| **express-validator** | **Approved** | Request body, query, and parameter validation middleware |
-| **Helmet** | **Approved** | Express security middleware setting protective HTTP headers |
-| **CORS** | **Approved** | Cross-Origin Resource Sharing middleware controlling frontend-backend access |
-
-### Testing
-| Technology | Status | Role in Application |
-| :--- | :--- | :--- |
-| **Vitest** | **Approved** | Fast unit and integration test runner |
-| **React Testing Library** | **Approved** | Component and DOM behavior testing for React views |
-| **Supertest** | **Approved** | HTTP assertion library for testing Express API endpoints |
-
-### Development & Deployment
-| Technology | Status | Role in Application |
-| :--- | :--- | :--- |
-| **Git** | **Approved** | Local version control and commit history management |
-| **GitHub** | **Approved** | Remote repository hosting and project delivery (Phase 12) |
-| **Vercel** | **Approved** | Frontend hosting and deployment platform for the React/Vite app |
-| **Render** | **Approved** | Backend hosting and deployment platform for the Node.js/Express API |
+| **React** | `^19.0.0` | Component-based UI library with lazy-loaded route splitting |
+| **Vite** | `^6.2.0` | Development server (port `5173`, `/api` proxy to `:5000`) and production bundler |
+| **Tailwind CSS** | `^4.0.9` | Utility-first styling with `@tailwindcss/vite` and `@theme` design tokens |
+| **React Router DOM** | `^7.2.0` | Client-side routing, `ProtectedRoute` / `GuestOnlyRoute`, and `useSearchParams` URL filter sync |
+| **Redux Toolkit & React Redux** | `^2.6.0` / `^9.2.0` | Global state management (`auth`, `grocery`, `inventory`, `alerts`, `dashboard`, `shoppingList`) |
+| **Axios** | `^1.8.0` | Centralized HTTP client (`apiClient`) with Bearer token injection and 401 unauthorized handling |
+| **Lucide React** | `^0.475.0` | Consistent accessible SVG iconography (`IndianRupee`, category/alert/action icons) |
+| **Recharts** | `^2.15.1` | Responsive dashboard bar chart (`CategoryOverviewChart`) |
 
 ---
 
-## 2. Approved Choices vs. Implementation-Level Configurations (To Be Finalized)
+## 2. Backend (`server/package.json`)
 
-While the technology stack above is **officially approved and fixed**, specific **implementation-level configuration decisions** will be finalized during Phases 1–12 and documented as they are implemented:
-
-- **Phase 1–2 (Setup & Frontend):** Exact directory structure (`client/` and `server/`), Vite proxy/environment variable conventions, Tailwind theme tokens, and Redux store slice organization.
-- **Phase 3–5 (Backend, DB & Auth):** Express route prefixing (e.g., `/api/v1/...`), JWT expiration window and storage mechanism, Mongoose connection pool/retry options, and CORS origin whitelist configuration.
-- **Phase 11–12 (Testing & Deployment):** Vitest/Supertest test database configuration, Vercel build settings, and Render start/environment configuration.
+| Technology | Version | Role in Application |
+| :--- | :--- | :--- |
+| **Node.js** | ESM (`>=20` / `v22`) | Backend runtime with native ES Modules and built-in `node:test` runner |
+| **Express.js** | `^4.21.2` | REST API framework with modular `/api` and `/api/v1` routing |
+| **Mongoose** | `^9.13.3` | MongoDB ODM for schemas, validation, unique/compound indexes, and atomic sessions |
+| **MongoDB Atlas** | Cloud | Managed NoSQL database (`smart_grocery_manager`) with replica-set transaction support |
+| **jsonwebtoken (JWT)** | `^9.0.3` | Stateless Bearer token signing and verification |
+| **bcryptjs** | `^3.0.3` | Adaptive password hashing (`12` salt rounds) |
+| **express-validator** | `^7.3.2` | Declarative request body, param, and query validation middleware |
+| **Helmet** | `^8.0.0` | Security HTTP headers |
+| **CORS** | `^2.8.5` | Origin-restricted Cross-Origin Resource Sharing configured via `CLIENT_URL` |
+| **dotenv** | `^16.4.7` | Environment variable loading from root `.env` |
+| **nodemon** | `^3.1.9` | Development auto-reload server watcher |
 
 ---
 
-## 3. Dependency Tracking
+## 3. Testing, Tooling & Deployment Targets
 
-### Phase 1 Foundation Dependencies (Declared & Installed)
-
-#### Root (`package.json`)
-- `concurrently` (`^9.1.2`, devDependency) — Runs frontend and backend dev servers together
-
-#### Frontend (`client/package.json`)
-- `react` (`^19.0.0`) & `react-dom` (`^19.0.0`)
-- `react-router-dom` (`^7.2.0`)
-- `@reduxjs/toolkit` (`^2.6.0`) & `react-redux` (`^9.2.0`)
-- `axios` (`^1.8.0`)
-- `lucide-react` (`^0.475.0`)
-- `recharts` (`^2.15.1`)
-- `vite` (`^6.2.0`, devDependency) & `@vitejs/plugin-react` (`^4.3.4`, devDependency)
-- `tailwindcss` (`^4.0.9`, devDependency) & `@tailwindcss/vite` (`^4.0.9`, devDependency)
-
-#### Backend (`server/package.json`)
-- `express` (`^4.21.2`)
-- `mongoose` (`^9.13.3`) — Installed in Phase 4 Task 1
-- `jsonwebtoken` (`^9.0.3`) — Installed in Phase 5 Task 1
-- `bcryptjs` (`^3.0.3`) — Installed in Phase 5 Task 1
-- `express-validator` (`^7.3.2`) — Installed in Phase 5 Task 2
-- `cors` (`^2.8.5`)
-- `dotenv` (`^16.4.7`)
-- `helmet` (`^8.0.0`)
-- `nodemon` (`^3.1.9`, devDependency)
-
-### Deferred Dependencies (Future Phases)
-- **Phase 11 (Testing):** `vitest`, `@testing-library/react`, `supertest`
+| Tool / Platform | Role |
+| :--- | :--- |
+| **Node.js `node:test` & `node:assert/strict`** | Zero-dependency unit and integration testing (`46/46` tests across `server/tests/` and `client/tests/`) |
+| **concurrently** (`^9.1.2`) | Root `npm run dev` orchestration for client + server |
+| **Git & GitHub** | Version control and source repository hosting |
+| **Vercel & Render** | Target production hosting platforms for the React/Vite frontend and Express API |

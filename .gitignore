@@ -48,3 +48,6 @@ desktop.ini
 *.tsbuildinfo
 tmp/
 temp/
+
+# Personal interview preparation notes (not for public GitHub repo)
+docs/INTERVIEW_PREPARATION_GUIDE.md
