@@ -31,6 +31,7 @@ import {
   selectInventoryStatus,
   selectInventoryError,
 } from '../store/slices/inventorySlice.js';
+import { fetchAlertCountsThunk } from '../store/slices/alertsSlice.js';
 
 export default function InventoryPage() {
   const dispatch = useDispatch();
@@ -97,6 +98,7 @@ export default function InventoryPage() {
         : 'Inventory record added successfully.'
     );
     loadInventory(page);
+    dispatch(fetchAlertCountsThunk());
   };
 
   const handleQuantitySuccess = (result) => {
@@ -116,10 +118,12 @@ export default function InventoryPage() {
         ? `Stock updated (${tx.type}: ${tx.previousQuantity} → ${tx.newQuantity}).`
         : 'Inventory stock updated successfully.'
     );
+    dispatch(fetchAlertCountsThunk());
   };
 
   const handleDeleteSuccess = () => {
     setFeedbackBanner('Inventory record deleted successfully.');
+    dispatch(fetchAlertCountsThunk());
     if (inventoryItems.length <= 1 && page > 1) {
       setPage((prev) => prev - 1);
     } else {

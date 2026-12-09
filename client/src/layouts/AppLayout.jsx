@@ -1,12 +1,25 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { TopHeader } from './TopHeader';
 import { MobileDrawer } from './MobileDrawer';
+import { selectIsAuthenticated } from '../store/slices/authSlice.js';
+import { fetchAlertCountsThunk } from '../store/slices/alertsSlice.js';
 
 export function AppLayout() {
+  const dispatch = useDispatch();
+  const isAuthenticated = useSelector(selectIsAuthenticated);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const menuButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    const promise = dispatch(fetchAlertCountsThunk());
+    return () => {
+      promise.abort();
+    };
+  }, [dispatch, isAuthenticated]);
 
   return (
     <div className="min-h-screen bg-surface-canvas text-text-primary">

@@ -3,12 +3,12 @@ import {
   registerUser,
   loginUser,
   fetchCurrentUser,
-} from '../../services/authService';
+} from '../../services/authService.js';
 import {
   getStoredToken,
   setStoredToken,
   clearStoredToken,
-} from '../../services/tokenStorage';
+} from '../../services/tokenStorage.js';
 
 export const registerThunk = createAsyncThunk(
   'auth/register',

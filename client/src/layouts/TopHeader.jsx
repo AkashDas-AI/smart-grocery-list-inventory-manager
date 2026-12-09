@@ -4,12 +4,14 @@ import { Menu, Bell, User, LogOut } from 'lucide-react';
 import { Button } from '../components/ui';
 import { getRouteMeta } from './navConfig';
 import { logout, selectCurrentUser } from '../store/slices/authSlice';
+import { selectUnreadAlertCount } from '../store/slices/alertsSlice.js';
 
 export function TopHeader({ isMobileNavOpen, onOpenMobileNav, menuButtonRef }) {
   const { pathname } = useLocation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const currentUser = useSelector(selectCurrentUser);
+  const unreadCount = useSelector(selectUnreadAlertCount);
   const routeMeta = getRouteMeta(pathname);
 
   const handleLogout = () => {
@@ -44,12 +46,25 @@ export function TopHeader({ isMobileNavOpen, onOpenMobileNav, menuButtonRef }) {
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
-          disabled
-          aria-label="Notifications placeholder (coming in Phase 8)"
-          title="Notifications placeholder — coming in Phase 8"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle bg-surface-muted/60 text-text-muted opacity-70 cursor-not-allowed"
+          onClick={() => navigate('/alerts')}
+          aria-label={
+            unreadCount > 0
+              ? `View notifications (${unreadCount} unread)`
+              : 'View notifications'
+          }
+          title={
+            unreadCount > 0
+              ? `${unreadCount} unread notifications`
+              : 'Notifications'
+          }
+          className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle bg-surface-card text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 cursor-pointer"
         >
           <Bell className="h-4 w-4" aria-hidden="true" />
+          {unreadCount > 0 && (
+            <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 py-0.5 text-[10px] font-bold leading-none text-white">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          )}
         </button>
 
         <div

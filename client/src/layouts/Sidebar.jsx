@@ -1,6 +1,8 @@
 import { NavLink } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { ShoppingBasket } from 'lucide-react';
 import { NAV_ITEMS } from './navConfig';
+import { selectUnreadAlertCount } from '../store/slices/alertsSlice.js';
 import { cn } from '../utils/cn';
 
 export function SidebarBrand() {
@@ -20,6 +22,8 @@ export function SidebarBrand() {
 }
 
 export function SidebarNav({ onNavigate }) {
+  const unreadCount = useSelector(selectUnreadAlertCount);
+
   return (
     <nav aria-label="Primary navigation" className="flex-1 space-y-1 px-3 py-4">
       {NAV_ITEMS.map((item) => {
@@ -48,7 +52,12 @@ export function SidebarNav({ onNavigate }) {
                   )}
                   aria-hidden="true"
                 />
-                <span className="truncate">{item.label}</span>
+                <span className="flex-1 truncate">{item.label}</span>
+                {item.path === '/alerts' && unreadCount > 0 && (
+                  <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
               </>
             )}
           </NavLink>
