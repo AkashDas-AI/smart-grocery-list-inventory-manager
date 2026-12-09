@@ -233,6 +233,7 @@ test('Inventory API enforces auth, validation, ownership isolation, and CRUD con
   const origGroceryFindById = GroceryItem.findById;
   const origInvFind = Inventory.find;
   const origInvCount = Inventory.countDocuments;
+  const origInvAggregate = Inventory.aggregate;
   const origInvFindOne = Inventory.findOne;
   const origInvCreate = Inventory.create;
   const origInvUpdate = Inventory.findOneAndUpdate;
@@ -296,6 +297,26 @@ test('Inventory API enforces auth, validation, ownership isolation, and CRUD con
   });
 
   Inventory.countDocuments = async () => 1;
+
+  Inventory.aggregate = async (pipeline) => {
+    const matchStage = pipeline.find((s) => s.$match)?.$match || {};
+    const doc = sampleDoc(matchStage.userId);
+    doc.productDoc = doc.productId;
+    return [
+      {
+        items: [doc],
+        totalCount: [{ total: 1 }],
+        summary: [
+          {
+            totalItems: 1,
+            lowStockCount: 0,
+            expiringSoonCount: 0,
+            expiredCount: 0,
+          },
+        ],
+      },
+    ];
+  };
 
   Inventory.findOne = (filter) => ({
     populate: async () => {
@@ -514,6 +535,7 @@ test('Inventory API enforces auth, validation, ownership isolation, and CRUD con
     GroceryItem.findById = origGroceryFindById;
     Inventory.find = origInvFind;
     Inventory.countDocuments = origInvCount;
+    Inventory.aggregate = origInvAggregate;
     Inventory.findOne = origInvFindOne;
     Inventory.create = origInvCreate;
     Inventory.findOneAndUpdate = origInvUpdate;

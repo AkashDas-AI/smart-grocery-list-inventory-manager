@@ -6,9 +6,19 @@ import {
   normalizeExpiryDate,
 } from '../models/Inventory.js';
 import {
+  GROCERY_CATEGORIES,
+  MAX_TAGS_COUNT,
+} from '../models/GroceryItem.js';
+import {
   TRANSACTION_TYPES,
   MAX_TRANSACTION_NOTE_LENGTH,
 } from '../models/Transaction.js';
+import {
+  ALERT_FILTERS,
+  INVENTORY_PRESETS,
+  SORT_ALLOWLIST,
+  normalizeTagsQuery,
+} from '../services/inventoryQueryService.js';
 
 export const ALLOWED_INVENTORY_CREATE_FIELDS = Object.freeze([
   'productId',
@@ -31,7 +41,19 @@ export const inventoryIdValidator = [
   param('id').isMongoId().withMessage('Invalid inventory ID format.'),
 ];
 
-export const listInventoryValidator = [
+export const ALLOWED_INVENTORY_QUERY_PARAMS = Object.freeze([
+  'search',
+  'location',
+  'category',
+  'tags',
+  'alert',
+  'preset',
+  'sort',
+  'page',
+  'limit',
+]);
+
+const paginationQueryValidators = [
   query('page')
     .optional()
     .isInt({ min: 1 })
@@ -42,6 +64,65 @@ export const listInventoryValidator = [
     .isInt({ min: 1, max: 100 })
     .withMessage('Limit must be an integer between 1 and 100.')
     .toInt(),
+];
+
+export const listInventoryValidator = [
+  query().custom((queryObj) => {
+    const keys = Object.keys(queryObj || {});
+    const unsupported = keys.filter(
+      (key) => !ALLOWED_INVENTORY_QUERY_PARAMS.includes(key)
+    );
+    if (unsupported.length > 0) {
+      throw new Error(
+        `Unsupported query parameters: ${unsupported.join(', ')}.`
+      );
+    }
+    return true;
+  }),
+  ...paginationQueryValidators,
+  query('search')
+    .optional()
+    .isString()
+    .withMessage('Search query must be a string.')
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage('Search query cannot exceed 100 characters.'),
+  query('location')
+    .optional({ values: 'falsy' })
+    .isIn(STORAGE_LOCATIONS)
+    .withMessage(
+      `Location must be one of: ${STORAGE_LOCATIONS.join(', ')}.`
+    ),
+  query('category')
+    .optional({ values: 'falsy' })
+    .isIn(GROCERY_CATEGORIES)
+    .withMessage(
+      `Category must be one of: ${GROCERY_CATEGORIES.join(', ')}.`
+    ),
+  query('tags')
+    .optional({ values: 'falsy' })
+    .custom((value) => {
+      const parsed = normalizeTagsQuery(value);
+      if (parsed.length > MAX_TAGS_COUNT) {
+        throw new Error(`Cannot filter by more than ${MAX_TAGS_COUNT} tags.`);
+      }
+      if (parsed.some((tag) => tag.length > 40)) {
+        throw new Error('Each tag filter cannot exceed 40 characters.');
+      }
+      return true;
+    }),
+  query('alert')
+    .optional({ values: 'falsy' })
+    .isIn(ALERT_FILTERS)
+    .withMessage(`Alert filter must be one of: ${ALERT_FILTERS.join(', ')}.`),
+  query('preset')
+    .optional({ values: 'falsy' })
+    .isIn(INVENTORY_PRESETS)
+    .withMessage(`Preset must be one of: ${INVENTORY_PRESETS.join(', ')}.`),
+  query('sort')
+    .optional({ values: 'falsy' })
+    .isIn(SORT_ALLOWLIST)
+    .withMessage(`Sort must be one of: ${SORT_ALLOWLIST.join(', ')}.`),
 ];
 
 function validateNonNegativeNumber(label, maxValue) {
@@ -158,7 +239,7 @@ export const ALLOWED_TRANSACTION_FIELDS = Object.freeze([
 
 export const listInventoryTransactionsValidator = [
   ...inventoryIdValidator,
-  ...listInventoryValidator,
+  ...paginationQueryValidators,
 ];
 
 export const recordInventoryTransactionValidator = [

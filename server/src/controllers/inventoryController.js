@@ -9,6 +9,10 @@ import {
   syncAlertsForInventoryItem,
   removeAlertsForInventoryItem,
 } from '../services/alertService.js';
+import {
+  queryUserInventory,
+  normalizeTagsQuery,
+} from '../services/inventoryQueryService.js';
 
 async function safeSyncAlerts(task) {
   try {
@@ -27,13 +31,15 @@ import { sendSuccess } from '../utils/apiResponse.js';
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 20;
 const PRODUCT_POPULATE_FIELDS =
-  'name genericName category unit averageShelfLifeDays barcode';
+  'name genericName category tags unit averageShelfLifeDays barcode';
 
 function formatInventoryItem(doc) {
   const populatedProduct =
-    doc.productId && typeof doc.productId === 'object' && doc.productId._id
-      ? doc.productId
-      : null;
+    doc.productDoc && typeof doc.productDoc === 'object' && doc.productDoc._id
+      ? doc.productDoc
+      : doc.productId && typeof doc.productId === 'object' && doc.productId._id
+        ? doc.productId
+        : null;
 
   return {
     id: doc._id.toString(),
@@ -47,6 +53,9 @@ function formatInventoryItem(doc) {
           name: populatedProduct.name,
           genericName: populatedProduct.genericName ?? '',
           category: populatedProduct.category,
+          tags: Array.isArray(populatedProduct.tags)
+            ? populatedProduct.tags
+            : [],
           unit: populatedProduct.unit,
           averageShelfLifeDays:
             populatedProduct.averageShelfLifeDays ?? null,
@@ -97,23 +106,34 @@ function pickAllowedInventoryFields(source, allowedFields) {
 
 /**
  * GET /api/v1/inventory
- * Lists the authenticated user's inventory records with pagination.
+ * Lists the authenticated user's inventory with search, filters, presets, sorting, pagination, and global summary counts.
  */
 export const listInventoryItems = asyncHandler(async (req, res) => {
   const page = Number.isInteger(req.query.page) ? req.query.page : DEFAULT_PAGE;
   const limit = Number.isInteger(req.query.limit) ? req.query.limit : DEFAULT_LIMIT;
-  const skip = (page - 1) * limit;
+  const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+  const location =
+    typeof req.query.location === 'string' ? req.query.location.trim() : '';
+  const category =
+    typeof req.query.category === 'string' ? req.query.category.trim() : '';
+  const tags = normalizeTagsQuery(req.query.tags);
+  const alert = typeof req.query.alert === 'string' ? req.query.alert.trim() : '';
+  const preset =
+    typeof req.query.preset === 'string' ? req.query.preset.trim() : '';
+  const sort = typeof req.query.sort === 'string' ? req.query.sort.trim() : '';
 
-  const filter = { userId: req.user.id };
-
-  const [items, totalItems] = await Promise.all([
-    Inventory.find(filter)
-      .populate('productId', PRODUCT_POPULATE_FIELDS)
-      .sort({ expiryDate: 1, createdAt: -1 })
-      .skip(skip)
-      .limit(limit),
-    Inventory.countDocuments(filter),
-  ]);
+  const { rawItems, totalItems, summary } = await queryUserInventory({
+    userId: req.user.id,
+    page,
+    limit,
+    search,
+    location,
+    category,
+    tags,
+    alert,
+    preset,
+    sort,
+  });
 
   const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / limit);
 
@@ -121,7 +141,7 @@ export const listInventoryItems = asyncHandler(async (req, res) => {
     statusCode: 200,
     message: 'Inventory items retrieved successfully',
     data: {
-      items: items.map(formatInventoryItem),
+      items: rawItems.map(formatInventoryItem),
       pagination: {
         page,
         limit,
@@ -130,6 +150,7 @@ export const listInventoryItems = asyncHandler(async (req, res) => {
         hasNextPage: page < totalPages,
         hasPrevPage: page > 1,
       },
+      summary,
     },
   });
 });
