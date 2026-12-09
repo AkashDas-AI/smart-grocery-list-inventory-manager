@@ -916,3 +916,41 @@
   - Await review of Phase 5 Task 2 before proceeding to **Phase 5 – Task 3** (Frontend Authentication UI & Redux Integration).
 - **Next Recommended Implementation Step:**
   - Proceed to **Phase 5 – Task 3** (Frontend Authentication Pages, Redux Auth Slice & Protected Routes) when authorized.
+
+---
+
+## 2026-12-09 — Phase 5 Task 3: Frontend Authentication Integration
+
+- **Active Development Phase:** Phase 5 – Authentication (Task 3 — IN PROGRESS)
+- **Task Performed:**
+  - Created `client/src/services/tokenStorage.js` (`sessionStorage` token persistence, no `localStorage`) and `client/src/services/authService.js` (`/v1/auth/register`, `/v1/auth/login`, `/v1/auth/me`).
+  - Extended `client/src/services/apiClient.js` with Bearer request interceptor and `401` `setUnauthorizedHandler` callback (wired in `client/src/main.jsx` to avoid circular imports; ignores `400`/`409` and `/auth/login`/`/auth/register` `401`s).
+  - Created `client/src/store/slices/authSlice.js` (`registerThunk`, `loginThunk`, `restoreSessionThunk`, `logout`, `clearAuthError`) and registered `auth` in `client/src/store/store.js`.
+  - Created `ProtectedRoute.jsx`, `GuestOnlyRoute.jsx`, `LoginPage.jsx`, `RegisterPage.jsx`, updated `TopHeader.jsx` (user name + `Logout`), and updated `client/src/App.jsx` with guarded route hierarchy and single-flight session restoration.
+  - Updated `docs/SYSTEM_ARCHITECTURE.md` and `docs/PROJECT_ROADMAP.md` (`Phase 5` remains `IN PROGRESS`).
+- **Files Created:**
+  - `client/src/services/tokenStorage.js`, `authService.js`
+  - `client/src/store/slices/authSlice.js`
+  - `client/src/components/auth/ProtectedRoute.jsx`, `GuestOnlyRoute.jsx`
+  - `client/src/pages/LoginPage.jsx`, `RegisterPage.jsx`
+- **Files Modified:**
+  - `client/src/services/apiClient.js`, `client/src/services/index.js`
+  - `client/src/store/store.js`, `client/src/layouts/TopHeader.jsx`, `client/src/main.jsx`, `client/src/App.jsx`
+  - `docs/SYSTEM_ARCHITECTURE.md`, `docs/PROJECT_ROADMAP.md`, `docs/EXECUTION_LOG.md`
+- **Dependencies Added or Removed:** None
+- **Database or API Changes:** None (connected to existing Phase 5 Task 2 `/api/v1/auth/*` endpoints)
+- **Git Commits Created (Frontend):**
+  - `e6cffff` — `feat(auth): integrate frontend authentication, session storage, and protected routes`
+- **Tests Executed & Actual Results:**
+  - `npm run build` — **PASSED** (`vite v6.4.6`, `2155 modules transformed`, `0` large-chunk warnings, built in `6.51s`).
+  - Chrome E2E against live backend (`npm run dev`):
+    - Unauthenticated `/inventory` -> `/login` redirect, `/design-system` public access, `/register` client-side validation (required/email/minlength/mismatch), corrupted `sessionStorage` token -> `/api/v1/auth/me` `401` + `sessionStorage` clear + `/login` redirect, and `375×812` mobile responsiveness — **PASSED**.
+    - Live DB-backed register/login timed out (`10000ms` Mongoose buffering) because the local ISP rotated the public IP to `49.47.154.100` (not yet in Atlas Network Access).
+  - Chrome E2E against temporary isolated local mock auth API (port `5000`):
+    - Registration -> `/dashboard`, `TopHeader` user + `Logout`, `sessionStorage` set (`localStorage` empty), `GuestOnlyRoute` redirects (`/login`, `/register` -> `/dashboard`), all 5 routes rendering, page reload `/inventory` session restore (`200`), `Logout` clearing `sessionStorage`, wrong password `401`, valid login redirecting to preserved `/inventory`, and duplicate email `409` — **PASSED** (`0` unexpected console errors/warnings).
+- **Issues Discovered:**
+  - Live Atlas E2E browser submit is blocked until the rotated ISP public IP (`49.47.154.100/32`) is authorized in Atlas Network Access.
+- **Pending Tasks:**
+  - Authorize `49.47.154.100/32` if needed for live Atlas E2E verification, then perform formal Phase 5 closure.
+- **Next Recommended Implementation Step:**
+  - Review Phase 5 Task 3 deliverables and authorize live IP update / formal Phase 5 closure.

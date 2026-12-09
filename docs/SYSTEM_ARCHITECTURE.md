@@ -154,6 +154,11 @@ flowchart TD
   - `POST /api/v1/auth/login`: Validates `{ email, password }` (`loginValidator` + `validateRequest`), loads `User` with `.select('+password')`, compares via `comparePassword()`, returns `401` `"Invalid email or password."` for both unknown email and wrong password (preventing user enumeration), or `200` `{ success: true, data: { user: { id, name, email }, token } }`.
   - `GET /api/v1/auth/me`: Protected by `protect`; returns `200` `{ success: true, data: { user: req.user } }`.
   - **Production Startup Guard:** `server.js` validates `getAuthConfig()` (`JWT_SECRET`) before binding the HTTP port in `production` mode.
+- **Frontend Authentication Architecture (Phase 5 – Task 3):**
+  - **Session Storage (`client/src/services/tokenStorage.js`):** Stores the JWT access token in `sessionStorage` (`smart_grocery_auth_token`) rather than `localStorage` or browser memory-only; limits persistence to the current browser tab session while still requiring XSS hygiene since JavaScript can access `sessionStorage`. Passwords are never persisted.
+  - **Axios Interceptors (`client/src/services/apiClient.js` & `authService.js`):** Request interceptor attaches `Authorization: Bearer <token>` from `getStoredToken()`; response interceptor clears `sessionStorage` and invokes `unauthorizedHandler` (`store.dispatch(logout())` wired in `main.jsx` to avoid circular imports) only on `401` from non-credential endpoints when a token was present (never clearing valid sessions on `400` or `409`).
+  - **Redux Auth State (`client/src/store/slices/authSlice.js`):** Manages `{ user, token, isAuthenticated, status, isRestoring, error }` with `registerThunk`, `loginThunk`, `restoreSessionThunk` (single-flight guarded in `App.jsx` via `useRef`), `logout`, and `clearAuthError`.
+  - **Protected Routes & Auth UI (`ProtectedRoute.jsx`, `GuestOnlyRoute.jsx`, `LoginPage.jsx`, `RegisterPage.jsx`, `TopHeader.jsx`):** `ProtectedRoute` waits for `isRestoring` before redirecting unauthenticated users to `/login` (preserving `location` in `state.from`); `GuestOnlyRoute` redirects authenticated users from `/login` and `/register` to `/dashboard`; `TopHeader` displays `user.name` and a `Logout` button; `/design-system` remains publicly accessible without exposing private data.
 
 ---
 
