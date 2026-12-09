@@ -1,16 +1,62 @@
 import apiClient from './apiClient.js';
 
 /**
- * Fetches paginated inventory items owned by the authenticated user.
- * @param {{ page?: number, limit?: number }} [params]
+ * Fetches paginated, filtered inventory items owned by the authenticated user.
+ * @param {{
+ *   page?: number,
+ *   limit?: number,
+ *   search?: string,
+ *   location?: string,
+ *   category?: string,
+ *   tags?: string[] | string,
+ *   alert?: string,
+ *   preset?: string,
+ *   sort?: string,
+ * }} [params]
  * @param {{ signal?: AbortSignal }} [options]
  */
 export async function fetchInventoryItems(
-  { page = 1, limit = 10 } = {},
+  {
+    page = 1,
+    limit = 10,
+    search = '',
+    location = '',
+    category = '',
+    tags = [],
+    alert = '',
+    preset = '',
+    sort = '',
+  } = {},
   { signal } = {}
 ) {
+  const queryParams = { page, limit };
+
+  if (typeof search === 'string' && search.trim()) {
+    queryParams.search = search.trim();
+  }
+  if (typeof location === 'string' && location.trim()) {
+    queryParams.location = location.trim();
+  }
+  if (typeof category === 'string' && category.trim()) {
+    queryParams.category = category.trim();
+  }
+  if (Array.isArray(tags) && tags.length > 0) {
+    queryParams.tags = tags.join(',');
+  } else if (typeof tags === 'string' && tags.trim()) {
+    queryParams.tags = tags.trim();
+  }
+  if (typeof alert === 'string' && alert.trim()) {
+    queryParams.alert = alert.trim();
+  }
+  if (typeof preset === 'string' && preset.trim()) {
+    queryParams.preset = preset.trim();
+  }
+  if (typeof sort === 'string' && sort.trim()) {
+    queryParams.sort = sort.trim();
+  }
+
   const response = await apiClient.get('/v1/inventory', {
-    params: { page, limit },
+    params: queryParams,
     signal,
   });
   return response.data.data;

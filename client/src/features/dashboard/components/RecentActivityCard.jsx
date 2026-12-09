@@ -1,52 +1,85 @@
-import { PlusCircle, RefreshCw, ShoppingCart, Flag } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardDescription, Badge } from '../../../components/ui';
+import {
+  PlusCircle,
+  RefreshCw,
+  MinusCircle,
+  SlidersHorizontal,
+  Trash2,
+} from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardDescription } from '../../../components/ui';
 
-const ACTIVITY_ICONS = {
-  add: PlusCircle,
-  update: RefreshCw,
-  list: ShoppingCart,
-  restock: Flag,
+const ACTIVITY_META = {
+  ADD: { label: 'Stock added', icon: PlusCircle },
+  RESTOCK: { label: 'Restocked', icon: RefreshCw },
+  CONSUME: { label: 'Consumed', icon: MinusCircle },
+  ADJUST: { label: 'Adjusted', icon: SlidersHorizontal },
+  EXPIRED_REMOVAL: { label: 'Expired removed', icon: Trash2 },
 };
 
-export function RecentActivityCard({ activities }) {
+function formatActivityTime(isoString) {
+  if (!isoString) return '—';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function RecentActivityCard({ activities = [] }) {
   return (
     <Card className="flex h-full flex-col">
       <CardHeader>
         <div>
           <CardTitle>Recent Activity</CardTitle>
           <CardDescription>
-            Illustrative timeline of recent inventory and list actions.
+            Latest inventory stock movements recorded on your account.
           </CardDescription>
         </div>
-        <Badge variant="neutral" size="sm">
-          Demo
-        </Badge>
       </CardHeader>
 
-      <ul className="divide-y divide-border-subtle">
-        {activities.map((entry) => {
-          const Icon = ACTIVITY_ICONS[entry.type] || RefreshCw;
-          return (
-            <li
-              key={entry.id}
-              className="flex items-start gap-3 py-3 first:pt-1 last:pb-0"
-            >
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700">
-                <Icon className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-sm font-medium text-text-primary">
-                    {entry.action}
+      {activities.length === 0 ? (
+        <div className="mt-2 flex flex-1 items-center justify-center rounded-lg border border-dashed border-border-subtle bg-surface-muted/30 px-4 py-8 text-center text-sm text-text-muted">
+          No inventory stock movements have been recorded yet.
+        </div>
+      ) : (
+        <ul className="divide-y divide-border-subtle">
+          {activities.map((entry) => {
+            const meta = ACTIVITY_META[entry.type] || {
+              label: entry.type,
+              icon: RefreshCw,
+            };
+            const Icon = meta.icon;
+            const unit = entry.unit || 'units';
+
+            return (
+              <li
+                key={entry.id}
+                className="flex items-start gap-3 py-3 first:pt-1 last:pb-0"
+              >
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-700">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-sm font-medium text-text-primary">
+                      {meta.label}: {entry.productName}
+                    </p>
+                    <span className="text-xs text-text-muted">
+                      {formatActivityTime(entry.createdAt)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-text-secondary">
+                    {entry.previousQuantity} → {entry.newQuantity} {unit}
+                    {entry.note ? ` · ${entry.note}` : ''}
                   </p>
-                  <span className="text-xs text-text-muted">{entry.timeLabel}</span>
                 </div>
-                <p className="text-xs text-text-secondary">{entry.detail}</p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Card>
   );
 }

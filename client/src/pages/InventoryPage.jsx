@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router-dom';
 import {
   Plus,
   Package,
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
+  AlertTriangle,
+  Clock,
+  AlertOctagon,
 } from 'lucide-react';
 import { Button, Card } from '../components/ui';
 import {
@@ -16,18 +20,24 @@ import {
 } from '../components/common';
 import {
   InventoryList,
+  InventoryFilterBar,
   InventoryFormModal,
   QuantityOperationModal,
   InventoryDetailModal,
   DeleteInventoryModal,
 } from '../features/inventory/components';
-import { DEFAULT_INVENTORY_PAGE_SIZE } from '../features/inventory/constants';
+import {
+  parseInventorySearchParams,
+  buildInventorySearchParams,
+  buildActiveFilterChips,
+} from '../features/inventory/utils/filterParams.js';
 import {
   fetchInventoryItemsThunk,
   fetchInventoryTransactionsThunk,
   clearSelectedInventoryItem,
   selectInventoryItems,
   selectInventoryPagination,
+  selectInventorySummary,
   selectInventoryStatus,
   selectInventoryError,
 } from '../store/slices/inventorySlice.js';
@@ -35,38 +45,57 @@ import { fetchAlertCountsThunk } from '../store/slices/alertsSlice.js';
 
 export default function InventoryPage() {
   const dispatch = useDispatch();
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const inventoryItems = useSelector(selectInventoryItems);
   const pagination = useSelector(selectInventoryPagination);
+  const summary = useSelector(selectInventorySummary);
   const status = useSelector(selectInventoryStatus);
   const error = useSelector(selectInventoryError);
 
-  const [page, setPage] = useState(1);
   const [feedbackBanner, setFeedbackBanner] = useState('');
-
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [quantityItem, setQuantityItem] = useState(null);
   const [detailItem, setDetailItem] = useState(null);
   const [deletingItem, setDeletingItem] = useState(null);
 
+  // URL searchParams is the single source of truth for all inventory filters and pagination
+  const filters = useMemo(
+    () => parseInventorySearchParams(searchParams),
+    [searchParams]
+  );
+
+  const activeChips = useMemo(
+    () => buildActiveFilterChips(filters),
+    [filters]
+  );
+
   const loadInventory = useCallback(
-    (targetPage = page) => {
+    (activeFilters = filters) => {
       return dispatch(
         fetchInventoryItemsThunk({
-          page: targetPage,
-          limit: DEFAULT_INVENTORY_PAGE_SIZE,
+          page: activeFilters.page,
+          limit: activeFilters.limit,
+          search: activeFilters.search,
+          location: activeFilters.location,
+          category: activeFilters.category,
+          tags: activeFilters.tags,
+          alert: activeFilters.alert,
+          preset: activeFilters.preset,
+          sort: activeFilters.sort,
         })
       );
     },
-    [dispatch, page]
+    [dispatch, filters]
   );
 
   useEffect(() => {
-    const requestPromise = loadInventory(page);
+    const requestPromise = loadInventory(filters);
     return () => {
       requestPromise.abort();
     };
-  }, [loadInventory, page]);
+  }, [loadInventory, filters]);
 
   useEffect(() => {
     if (!feedbackBanner) return undefined;
@@ -74,7 +103,78 @@ export default function InventoryPage() {
     return () => clearTimeout(timer);
   }, [feedbackBanner]);
 
+  const updateUrlFilters = useCallback(
+    (updater) => {
+      const nextFilters =
+        typeof updater === 'function' ? updater(filters) : updater;
+      const nextParams = buildInventorySearchParams(nextFilters);
+      setSearchParams(nextParams);
+    },
+    [filters, setSearchParams]
+  );
+
+  const handleFilterChange = useCallback(
+    (key, value) => {
+      updateUrlFilters((prev) => ({
+        ...prev,
+        [key]: value,
+        page: 1,
+      }));
+    },
+    [updateUrlFilters]
+  );
+
+  const handleTogglePreset = useCallback(
+    (presetValue) => {
+      updateUrlFilters((prev) => ({
+        ...prev,
+        preset: prev.preset === presetValue ? '' : presetValue,
+        page: 1,
+      }));
+    },
+    [updateUrlFilters]
+  );
+
+  const handleAddTags = useCallback(
+    (newTags) => {
+      updateUrlFilters((prev) => {
+        const merged = Array.from(new Set([...prev.tags, ...newTags]));
+        return {
+          ...prev,
+          tags: merged,
+          page: 1,
+        };
+      });
+    },
+    [updateUrlFilters]
+  );
+
+  const handleRemoveChip = useCallback(
+    (chip) => {
+      updateUrlFilters((prev) => {
+        if (chip.key === 'tag') {
+          return {
+            ...prev,
+            tags: prev.tags.filter((t) => t !== chip.value),
+            page: 1,
+          };
+        }
+        return {
+          ...prev,
+          [chip.key]: '',
+          page: 1,
+        };
+      });
+    },
+    [updateUrlFilters]
+  );
+
+  const handleClearAll = useCallback(() => {
+    setSearchParams(new URLSearchParams());
+  }, [setSearchParams]);
+
   const isLoading = status === 'loading';
+  const hasActiveFilters = activeChips.length > 0;
 
   const handleOpenCreate = () => {
     setEditingItem(null);
@@ -97,7 +197,7 @@ export default function InventoryPage() {
         ? 'Inventory record updated successfully.'
         : 'Inventory record added successfully.'
     );
-    loadInventory(page);
+    loadInventory(filters);
     dispatch(fetchAlertCountsThunk());
   };
 
@@ -118,16 +218,17 @@ export default function InventoryPage() {
         ? `Stock updated (${tx.type}: ${tx.previousQuantity} → ${tx.newQuantity}).`
         : 'Inventory stock updated successfully.'
     );
+    loadInventory(filters);
     dispatch(fetchAlertCountsThunk());
   };
 
   const handleDeleteSuccess = () => {
     setFeedbackBanner('Inventory record deleted successfully.');
     dispatch(fetchAlertCountsThunk());
-    if (inventoryItems.length <= 1 && page > 1) {
-      setPage((prev) => prev - 1);
+    if (inventoryItems.length <= 1 && filters.page > 1) {
+      updateUrlFilters((prev) => ({ ...prev, page: prev.page - 1 }));
     } else {
-      loadInventory(page);
+      loadInventory(filters);
     }
   };
 
@@ -140,7 +241,7 @@ export default function InventoryPage() {
     <div className="space-y-6">
       <PageHeader
         title="Inventory"
-        description="Manage your personal pantry stock, storage locations, purchase prices, expiry dates, and auditable quantity movements."
+        description="Manage your personal pantry stock, storage locations, smart presets, expiry dates, and auditable quantity movements."
         actions={
           <Button
             variant="primary"
@@ -150,6 +251,56 @@ export default function InventoryPage() {
             Add Inventory
           </Button>
         }
+      />
+
+      {/* Global Per-User Inventory Summary */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Card padding="sm" className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-text-secondary">Total Records</p>
+            <p className="mt-0.5 text-2xl font-bold text-text-primary">{summary.totalItems}</p>
+          </div>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary-200 bg-primary-50 text-primary-700">
+            <Package className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </Card>
+        <Card padding="sm" className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-text-secondary">Low Stock</p>
+            <p className="mt-0.5 text-2xl font-bold text-text-primary">{summary.lowStockCount}</p>
+          </div>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-warning-border bg-warning-bg text-warning-text">
+            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </Card>
+        <Card padding="sm" className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-text-secondary">Expiring Soon</p>
+            <p className="mt-0.5 text-2xl font-bold text-text-primary">{summary.expiringSoonCount}</p>
+          </div>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-info-border bg-info-bg text-info-text">
+            <Clock className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </Card>
+        <Card padding="sm" className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-text-secondary">Expired</p>
+            <p className="mt-0.5 text-2xl font-bold text-text-primary">{summary.expiredCount}</p>
+          </div>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-danger-border bg-danger-bg text-danger-text">
+            <AlertOctagon className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </Card>
+      </div>
+
+      {/* URL-Synchronized Filter, Search, Preset & Sort Bar */}
+      <InventoryFilterBar
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onTogglePreset={handleTogglePreset}
+        onAddTags={handleAddTags}
+        onRemoveChip={handleRemoveChip}
+        onClearAll={handleClearAll}
       />
 
       {feedbackBanner && (
@@ -169,7 +320,7 @@ export default function InventoryPage() {
         <ErrorState
           title="Unable to load inventory"
           message={error || 'An error occurred while fetching your inventory.'}
-          onRetry={() => loadInventory(page)}
+          onRetry={() => loadInventory(filters)}
         />
       ) : inventoryItems.length > 0 ? (
         <div
@@ -198,7 +349,7 @@ export default function InventoryPage() {
                 <strong className="text-text-primary">
                   {pagination.totalItems}
                 </strong>{' '}
-                {pagination.totalItems === 1 ? 'record' : 'records'} total
+                {pagination.totalItems === 1 ? 'record' : 'records'} matching
               </p>
 
               <div className="flex items-center gap-2">
@@ -206,7 +357,12 @@ export default function InventoryPage() {
                   variant="outline"
                   size="sm"
                   disabled={!pagination.hasPrevPage || isLoading}
-                  onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                  onClick={() =>
+                    updateUrlFilters((prev) => ({
+                      ...prev,
+                      page: Math.max(1, prev.page - 1),
+                    }))
+                  }
                   leftIcon={<ChevronLeft className="h-4 w-4" aria-hidden="true" />}
                 >
                   Previous
@@ -215,7 +371,12 @@ export default function InventoryPage() {
                   variant="outline"
                   size="sm"
                   disabled={!pagination.hasNextPage || isLoading}
-                  onClick={() => setPage((prev) => prev + 1)}
+                  onClick={() =>
+                    updateUrlFilters((prev) => ({
+                      ...prev,
+                      page: prev.page + 1,
+                    }))
+                  }
                   rightIcon={<ChevronRight className="h-4 w-4" aria-hidden="true" />}
                 >
                   Next
@@ -224,6 +385,17 @@ export default function InventoryPage() {
             </div>
           </Card>
         </div>
+      ) : hasActiveFilters ? (
+        <EmptyState
+          icon={<Package className="h-6 w-6" aria-hidden="true" />}
+          title="No matching inventory records"
+          description="No inventory records match your active search, filters, or preset."
+          action={
+            <Button variant="secondary" onClick={handleClearAll}>
+              Clear All Filters
+            </Button>
+          }
+        />
       ) : (
         <EmptyState
           icon={<Package className="h-6 w-6" aria-hidden="true" />}

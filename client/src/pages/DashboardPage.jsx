@@ -1,6 +1,12 @@
+import { useCallback, useEffect, useMemo } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { CalendarDays } from 'lucide-react';
-import { Badge } from '../components/ui';
-import { PageHeader, SectionContainer } from '../components/common';
+import {
+  PageHeader,
+  SectionContainer,
+  LoadingState,
+  ErrorState,
+} from '../components/common';
 import {
   SummaryCards,
   CategoryOverviewChart,
@@ -9,27 +15,89 @@ import {
   RecentActivityCard,
 } from '../features/dashboard/components';
 import {
-  DEMO_SUMMARY_METRICS,
-  DEMO_CATEGORY_DISTRIBUTION,
-  DEMO_EXPIRING_ITEMS,
-  DEMO_LOW_STOCK_ITEMS,
-  DEMO_RECENT_ACTIVITY,
-} from '../features/dashboard/data/dashboardDemoData';
+  fetchDashboardSummaryThunk,
+  selectDashboardSummary,
+  selectDashboardCategoryDistribution,
+  selectDashboardExpiringItems,
+  selectDashboardLowStockItems,
+  selectDashboardRecentActivity,
+  selectDashboardStatus,
+  selectDashboardError,
+} from '../store/slices/dashboardSlice.js';
 
 export default function DashboardPage() {
-  const formattedDate = new Intl.DateTimeFormat('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date());
+  const dispatch = useDispatch();
+  const summary = useSelector(selectDashboardSummary);
+  const categoryDistribution = useSelector(selectDashboardCategoryDistribution);
+  const expiringItems = useSelector(selectDashboardExpiringItems);
+  const lowStockItems = useSelector(selectDashboardLowStockItems);
+  const recentActivity = useSelector(selectDashboardRecentActivity);
+  const status = useSelector(selectDashboardStatus);
+  const error = useSelector(selectDashboardError);
+
+  const loadDashboard = useCallback(() => {
+    return dispatch(fetchDashboardSummaryThunk());
+  }, [dispatch]);
+
+  useEffect(() => {
+    const promise = loadDashboard();
+    return () => {
+      promise.abort();
+    };
+  }, [loadDashboard]);
+
+  const formattedDate = useMemo(
+    () =>
+      new Intl.DateTimeFormat('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date()),
+    []
+  );
+
+  const summaryMetrics = useMemo(
+    () => [
+      {
+        id: 'total-items',
+        label: 'Total Inventory Items',
+        value: summary.totalItems,
+        helper: 'Active stock records',
+        tone: 'primary',
+      },
+      {
+        id: 'low-stock',
+        label: 'Low Stock Items',
+        value: summary.lowStockCount,
+        helper: 'At or below minimum threshold',
+        tone: 'warning',
+      },
+      {
+        id: 'expiring-soon',
+        label: 'Expiring Soon',
+        value: summary.expiringSoonCount,
+        helper: 'Today through next 3 days',
+        tone: 'info',
+      },
+      {
+        id: 'expired',
+        label: 'Expired Items',
+        value: summary.expiredCount,
+        helper: 'Past recorded expiry date',
+        tone: 'danger',
+      },
+    ],
+    [summary]
+  );
+
+  const isLoading = status === 'loading';
 
   return (
     <div className="space-y-8">
       <PageHeader
         title="Dashboard"
-        badge={<Badge variant="primary">Demo Preview</Badge>}
-        description="Welcome back. Review your household grocery stock, category balance, and upcoming alerts at a glance. Values shown below are illustrative demonstration data."
+        description="Review your household grocery stock, category balance, and upcoming alerts at a glance."
         actions={
           <div className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-surface-card px-3 py-1.5 text-xs font-medium text-text-secondary shadow-card">
             <CalendarDays className="h-4 w-4 text-primary-700" aria-hidden="true" />
@@ -38,26 +106,38 @@ export default function DashboardPage() {
         }
       />
 
-      <SectionContainer
-        title="Inventory Summary"
-        description="Illustrative key metrics across your pantry and kitchen storage."
-      >
-        <SummaryCards metrics={DEMO_SUMMARY_METRICS} />
-      </SectionContainer>
+      {isLoading && status !== 'succeeded' ? (
+        <LoadingState label="Loading dashboard summary..." />
+      ) : status === 'failed' ? (
+        <ErrorState
+          title="Unable to load dashboard"
+          message={error || 'An error occurred while loading your dashboard summary.'}
+          onRetry={loadDashboard}
+        />
+      ) : (
+        <>
+          <SectionContainer
+            title="Inventory Summary"
+            description="Key metrics across your pantry, fridge, and freezer stock."
+          >
+            <SummaryCards metrics={summaryMetrics} />
+          </SectionContainer>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <CategoryOverviewChart data={DEMO_CATEGORY_DISTRIBUTION} />
-        </div>
-        <div className="lg:col-span-5">
-          <ExpiringSoonCard items={DEMO_EXPIRING_ITEMS} />
-        </div>
-      </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <CategoryOverviewChart data={categoryDistribution} />
+            </div>
+            <div className="lg:col-span-5">
+              <ExpiringSoonCard items={expiringItems} />
+            </div>
+          </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <LowStockCard items={DEMO_LOW_STOCK_ITEMS} />
-        <RecentActivityCard activities={DEMO_RECENT_ACTIVITY} />
-      </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <LowStockCard items={lowStockItems} />
+            <RecentActivityCard activities={recentActivity} />
+          </div>
+        </>
+      )}
     </div>
   );
 }

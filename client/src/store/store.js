@@ -4,6 +4,7 @@ import groceryReducer from './slices/grocerySlice';
 import inventoryReducer from './slices/inventorySlice';
 import shoppingListReducer from './slices/shoppingListSlice';
 import alertsReducer from './slices/alertsSlice';
+import dashboardReducer from './slices/dashboardSlice.js';
 
 export const store = configureStore({
   reducer: {
@@ -12,6 +13,7 @@ export const store = configureStore({
     inventory: inventoryReducer,
     shoppingList: shoppingListReducer,
     alerts: alertsReducer,
+    dashboard: dashboardReducer,
   },
 });
 

@@ -13,6 +13,7 @@ import {
   DEFAULT_INVENTORY_PAGE_SIZE,
   DEFAULT_TRANSACTION_PAGE_SIZE,
 } from '../../features/inventory/constants.js';
+import { logout } from './authSlice.js';
 
 export const fetchInventoryItemsThunk = createAsyncThunk(
   'inventory/fetchItems',
@@ -123,9 +124,17 @@ const DEFAULT_TX_PAGINATION = {
   hasPrevPage: false,
 };
 
+const DEFAULT_SUMMARY = {
+  totalItems: 0,
+  lowStockCount: 0,
+  expiringSoonCount: 0,
+  expiredCount: 0,
+};
+
 const initialState = {
   items: [],
   pagination: DEFAULT_PAGINATION,
+  summary: DEFAULT_SUMMARY,
   storageLocations: STORAGE_LOCATIONS,
   status: 'idle',
   error: null,
@@ -162,6 +171,7 @@ const inventorySlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(logout, () => initialState)
       .addCase(fetchInventoryItemsThunk.pending, (state, action) => {
         state.activeFetchRequestId = action.meta.requestId;
         state.status = 'loading';
@@ -175,6 +185,7 @@ const inventorySlice = createSlice({
         state.status = 'succeeded';
         state.items = action.payload?.items ?? [];
         state.pagination = action.payload?.pagination ?? DEFAULT_PAGINATION;
+        state.summary = action.payload?.summary ?? state.summary;
         state.error = null;
       })
       .addCase(fetchInventoryItemsThunk.rejected, (state, action) => {
@@ -328,6 +339,7 @@ export const {
 
 export const selectInventoryItems = (state) => state.inventory.items;
 export const selectInventoryPagination = (state) => state.inventory.pagination;
+export const selectInventorySummary = (state) => state.inventory.summary;
 export const selectStorageLocations = (state) =>
   state.inventory.storageLocations;
 export const selectInventoryStatus = (state) => state.inventory.status;
