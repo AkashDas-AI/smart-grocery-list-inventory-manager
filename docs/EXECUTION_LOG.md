@@ -1218,3 +1218,22 @@
   - `ab7cf663b04d11a1f4d1f49d7c28eee384c36791` — `feat(alerts): implement Notification model, alertService, and post-commit sync`
 - **Next Recommended Implementation Step:**
   - Review Phase 8 Task 1 deliverables and authorize Phase 8 Task 2 (Alert Lifecycle APIs) when ready.
+
+---
+
+## 2026-12-09 — Phase 8 Task 2: Alert API and Lifecycle Management
+
+- **Summary:** Implemented the authenticated, user-scoped `/api/v1/alerts` REST API (`GET /`, `GET /unread-count`, `PATCH /:id/read`, `PATCH /:id/dismiss`) with allowlisted query validation, ownership isolation, and controlled automated tests.
+- **Files Created & Modified:**
+  - `server/src/middleware/alertValidators.js` — `listAlertsValidator` (allowlisted query keys `page`, `limit`, `type`, `isRead`, `isDismissed`, `isActive`; rejects unsupported query keys such as `userId` with `400`) and `alertIdValidator`.
+  - `server/src/controllers/alertController.js` — `listAlerts` (defaults to `isActive: true`, `isDismissed: false`; populates safe `product` & `inventory` summaries), `getUnreadAlertCount` (`unreadCount` & `activeCount`), `markAlertAsRead` (`isRead: true` without resolving `isActive`), and `dismissAlert` (`isDismissed: true, isRead: true` without deleting or blocking future resolution/reactivation).
+  - `server/src/routes/alertRoutes.js` & `server/src/routes/v1/index.js` — Mounted `/api/v1/alerts` behind `protect`.
+  - `server/tests/alertApi.test.mjs` — Controlled automated API & lifecycle test suite.
+- **Controlled Automated Test & Build Results:**
+  - `node --test server/tests/alertApi.test.mjs server/tests/alertService.test.mjs server/tests/inventoryFoundation.test.mjs server/tests/inventoryTransactions.test.mjs`: **PASSED** (`10/10` tests passed).
+  - `node --test client/tests/inventoryIntegration.test.mjs client/tests/groceryIntegration.test.mjs`: **PASSED** (`9/9` frontend regression tests passed).
+  - `npm run build`: **PASSED** (`vite v6.4.6`, `✓ 2162 modules transformed`, `0` large-chunk warnings, `✓ built in 6.88s`).
+- **Implementation Commit:**
+  - `ffa1e93e049ac60007e3df1f416d9e27a13444a9` — `feat(alerts): implement alert feed, unread count, read, and dismiss APIs`
+- **Next Recommended Implementation Step:**
+  - Review Phase 8 Task 2 deliverables and authorize Phase 8 Task 3 (Frontend Alerts Integration) when ready.

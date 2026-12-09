@@ -139,14 +139,16 @@
   - Invalid/negative quantity updates and insufficient-stock deductions are prevented.
 
 ### Phase 8 – Low-stock and Expiry Alerts
-- **Status:** IN PROGRESS (Task 1 implemented & controlled-tested; Task 2 pending)
+- **Status:** IN PROGRESS (Tasks 1–2 implemented & controlled-tested; Task 3 pending)
 - **Dependencies:** Phase 6, Phase 7
 - **Objectives:**
   - Implement `Notification` schema, duplicate-prevention lifecycle, and `alertService` evaluation/sync (Task 1).
-  - Implement alert lifecycle APIs and frontend alert UI (Task 2+).
+  - Implement authenticated alert feed, unread count, read, and dismiss APIs (Task 2).
+  - Implement frontend alerts UI and lifecycle integration (Task 3).
 - **Task Status:**
   - Task 1: `Notification` Model, `alertService` & Post-Commit Inventory Alert Sync (`COMPLETED`)
-  - Task 2: Alert Lifecycle API & Frontend Alert Integration (`NOT STARTED`)
+  - Task 2: Alert Feed, Unread Count & Read/Dismiss Lifecycle APIs (`COMPLETED`)
+  - Task 3: Frontend Alerts Integration & Notification UI (`NOT STARTED`)
 - **Acceptance Criteria:**
   - Low-stock, expiring soon, and expired states are accurately computed and displayed.
   - Edge cases (missing expiry date, zero quantity, boundary dates) are handled.

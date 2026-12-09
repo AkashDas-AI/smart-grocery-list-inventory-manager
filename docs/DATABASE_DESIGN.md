@@ -157,6 +157,7 @@ The application uses **MongoDB Atlas** with **Mongoose** as its ODM. The databas
   - `createdAt` / `updatedAt`: `Date` (auto-managed via `timestamps: true`)
 - **Relationships & References:** Belongs to `users` (`userId`); references `inventories` (`inventoryId`) and `groceryitems` (`productId`). Deleted automatically when the associated `Inventory` record is deleted.
 - **Validation Rules:** Valid alert `type` enum; non-empty `title` and `message`; `userId`, `inventoryId`, and `productId` required.
+- **Lifecycle & API Scope (Phase 8 Tasks 1–2):** Exposed via `/api/v1/alerts` (`GET /`, `GET /unread-count`, `PATCH /:id/read`, `PATCH /:id/dismiss`) scoped strictly to `req.user.id`. Marking as read never resolves an alert; dismissing sets `isDismissed: true` and `isRead: true` without deleting the document or blocking future automatic resolution/reactivation in `alertService.js`.
 - **Indexes:**
   - Unique compound index on `{ userId: 1, inventoryId: 1, type: 1 }` (canonical duplicate-prevention key ensuring one notification per user, inventory record, and alert type).
   - Compound index on `{ userId: 1, isActive: 1, isDismissed: 1, isRead: 1, createdAt: -1 }` for fast unread/active alert badge counts and notification feeds.
