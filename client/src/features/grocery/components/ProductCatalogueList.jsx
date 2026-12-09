@@ -1,7 +1,14 @@
-import { Barcode, Clock } from 'lucide-react';
-import { Card, Badge } from '../../../components/ui';
+import { Barcode, Clock, Pencil, Trash2 } from 'lucide-react';
+import { Card, Badge, Button } from '../../../components/ui';
 
-export function ProductCatalogueList({ products }) {
+function formatShelfLife(days) {
+  if (days === null || days === undefined) {
+    return '—';
+  }
+  return `${days} ${days === 1 ? 'day' : 'days'}`;
+}
+
+export function ProductCatalogueList({ products, onEdit, onDelete }) {
   return (
     <div className="space-y-4">
       {/* Desktop / Tablet Table */}
@@ -16,6 +23,7 @@ export function ProductCatalogueList({ products }) {
                 <th scope="col" className="px-4 py-3">Unit</th>
                 <th scope="col" className="px-4 py-3">Avg. Shelf Life</th>
                 <th scope="col" className="px-4 py-3">Barcode</th>
+                <th scope="col" className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
@@ -26,9 +34,11 @@ export function ProductCatalogueList({ products }) {
                 >
                   <td className="px-4 py-3.5">
                     <p className="font-medium text-text-primary">{product.name}</p>
-                    <p className="text-xs text-text-muted">
-                      Generic: {product.genericName}
-                    </p>
+                    {product.genericName && (
+                      <p className="text-xs text-text-muted">
+                        Generic: {product.genericName}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-3.5">
                     <Badge variant="primary" size="sm">
@@ -36,22 +46,31 @@ export function ProductCatalogueList({ products }) {
                     </Badge>
                   </td>
                   <td className="px-4 py-3.5">
-                    <div className="flex flex-wrap gap-1.5">
-                      {product.tags.map((tag) => (
-                        <Badge key={tag} variant="neutral" size="sm">
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
+                    {Array.isArray(product.tags) && product.tags.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {product.tags.map((tag) => (
+                          <Badge key={tag} variant="neutral" size="sm">
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-xs text-text-muted">—</span>
+                    )}
                   </td>
                   <td className="px-4 py-3.5 font-medium text-text-secondary">
                     {product.unit}
                   </td>
                   <td className="px-4 py-3.5 text-text-secondary">
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
-                      {product.averageShelfLifeDays} days
-                    </span>
+                    {product.averageShelfLifeDays !== null &&
+                    product.averageShelfLifeDays !== undefined ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
+                        {formatShelfLife(product.averageShelfLifeDays)}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-text-muted">—</span>
+                    )}
                   </td>
                   <td className="px-4 py-3.5 text-xs text-text-muted">
                     {product.barcode ? (
@@ -62,6 +81,29 @@ export function ProductCatalogueList({ products }) {
                     ) : (
                       <span>—</span>
                     )}
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onEdit?.(product)}
+                        aria-label={`Edit ${product.name}`}
+                        leftIcon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onDelete?.(product)}
+                        aria-label={`Delete ${product.name}`}
+                        className="text-danger-text hover:bg-danger-bg/60"
+                        leftIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                      >
+                        Delete
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -77,29 +119,55 @@ export function ProductCatalogueList({ products }) {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-semibold text-text-primary">{product.name}</p>
-                <p className="text-xs text-text-muted">
-                  Generic: {product.genericName}
-                </p>
+                {product.genericName && (
+                  <p className="text-xs text-text-muted">
+                    Generic: {product.genericName}
+                  </p>
+                )}
               </div>
               <Badge variant="primary" size="sm">
                 {product.category}
               </Badge>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {product.tags.map((tag) => (
-                <Badge key={tag} variant="neutral" size="sm">
-                  {tag}
-                </Badge>
-              ))}
-            </div>
+            {Array.isArray(product.tags) && product.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {product.tags.map((tag) => (
+                  <Badge key={tag} variant="neutral" size="sm">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-2.5 text-xs text-text-secondary">
               <span>Unit: <strong>{product.unit}</strong></span>
-              <span>Shelf life: <strong>{product.averageShelfLifeDays} days</strong></span>
+              <span>Shelf life: <strong>{formatShelfLife(product.averageShelfLifeDays)}</strong></span>
               {product.barcode && (
                 <span className="font-mono text-text-muted">{product.barcode}</span>
               )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-border-subtle pt-2.5">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onEdit?.(product)}
+                aria-label={`Edit ${product.name}`}
+                leftIcon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
+              >
+                Edit
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onDelete?.(product)}
+                aria-label={`Delete ${product.name}`}
+                className="border-danger-border text-danger-text hover:bg-danger-bg/60"
+                leftIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+              >
+                Delete
+              </Button>
             </div>
           </Card>
         ))}
