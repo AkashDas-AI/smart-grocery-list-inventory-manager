@@ -1470,3 +1470,24 @@
   - `npm run build`: production build succeeded (`7.00s`).
 - **Phase Status:**
   - **Phase 11 – Testing and Debugging:** `IN PROGRESS` (Tasks 1–2 completed; ready for formal Phase 11 closure)
+
+---
+
+## 2026-12-09 — Phase 11 Formal Closure: Testing and Debugging
+
+- **Scope Completed:**
+  - **Task 1 — Backend Test Reliability and Coverage (`fc0528f8fffa29df9b488c536d9a54bc6bc87c72`, `test(backend): improve auth and grocery API coverage`):**
+    - Fixed the unmocked `Notification.bulkWrite()` 10-second Mongoose buffering timeout in `server/tests/inventoryTransactions.test.mjs`.
+    - Added `server/tests/authAndConfig.test.mjs` and `server/tests/groceryApi.test.mjs`.
+    - Added `"test": "node --test tests/*.test.mjs"` to `server/package.json`.
+    - Automated verification: `19/19` backend tests passed, `24/24` frontend regression tests passed; confirmed tests do not require MongoDB Atlas.
+  - **Task 2 — Frontend Authentication Tests and Testing Documentation (`28961ecfc890f3dfe3b6cdf9311b4302803986ae`, `test(frontend): cover auth state and document test workflows`):**
+    - Added `client/tests/authIntegration.test.mjs` covering `tokenStorage`, `authService`, and `authSlice`.
+    - Added `"test"` scripts to `client/package.json` and root `package.json` with zero dependencies added or upgraded.
+    - Created `docs/TESTING_DOCUMENTATION.md` aligned with the completed implementation and observed results.
+    - Automated verification: `19/19` backend tests passed, `27/27` frontend tests passed, combined root `npm test` passed (`46/46`), and `npm run build` passed (`7.00s`).
+  - **Task 3 — Automated Suite Validation & Final Acceptance:**
+    - Automated suites and production build passed in controlled local runs (separate from previously completed owner-led manual Chrome/Atlas verification in Phases 4–10; Antigravity did not perform browser automation, Atlas verification, or external live testing in Phase 11).
+- **Phase Status:**
+  - **Phase 11 – Testing and Debugging:** `COMPLETED`
+  - **Phase 12 – GitHub Upload and Documentation:** `Not Started`
