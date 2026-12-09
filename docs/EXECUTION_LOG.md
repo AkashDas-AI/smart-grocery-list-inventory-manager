@@ -1079,3 +1079,33 @@
   - Live browser/Atlas re-verification of the consolidated active-filter pills and aborted request UI behavior is deferred to the project owner per Task 3 boundaries.
 - **Next Recommended Implementation Step:**
   - Perform Phase 6 Task 4 (Final Audit and Formal Closure) when authorized.
+
+---
+
+## 2026-12-09 — Phase 6 Formal Closure: Grocery Item CRUD
+
+- **Summary:** Formally closed **Phase 6 – Grocery Item CRUD** on `main` following completion of Tasks 1–3 and manual acceptance by the project owner.
+- **Project Owner Manual Acceptance Confirmed:**
+  - Backend `GroceryItem` CRUD API (`/api/v1/grocery-items`).
+  - Frontend grocery catalogue integration (`/grocery`).
+  - Create, edit, and delete operations (`ProductFormModal` & `DeleteProductModal`).
+  - Search and category filtering (7 canonical categories, 8 canonical units).
+  - Combined filters and individual filter removal badges.
+  - Clear All functionality (`Clear` / `Clear Active Filters`).
+  - Server-side pagination (`page`, `limit`, `Previous`/`Next`, page-step-back on delete).
+  - Whitespace-only search handling.
+  - Browser verification.
+- **Final Reported Automated Test Evidence:**
+  - `node --test client/tests/groceryIntegration.test.mjs`: **PASSED** (`5/5` focused integration tests passed).
+  - `npm run build`: **PASSED** (frontend production build, `vite v6.4.6`, `✓ 2157 modules transformed`, `✓ built in 6.37s`).
+- **Preserved Phase 6 Commit History (`main`, Author: `Akash Das`):**
+  - `9649724` — `feat(grocery): implement GroceryItem model and CRUD API`
+  - `d5043f8` — `docs(grocery): document GroceryItem schema, indexes, and CRUD verification`
+  - `7762d89` — `fix(grocery): align GroceryItem category taxonomy with Protein & Meat`
+  - `15dffc5` — `feat(grocery): integrate frontend catalogue CRUD and pagination with API`
+  - `c788136` — `docs(grocery): document frontend catalogue CRUD and pagination integration`
+  - `1f9712f` — `refactor(grocery): consolidate search filters, request cancellation, and integration tests`
+  - `d2e0cca` — `docs(grocery): document Phase 6 Task 3 search/filter consolidation and tests`
+- **Phase Status:**
+  - **Phase 6 – Grocery Item CRUD:** `COMPLETED`
+  - **Phase 7 – Inventory Quantity Updates:** `Not Started`
