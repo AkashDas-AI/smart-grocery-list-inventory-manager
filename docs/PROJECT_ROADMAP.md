@@ -15,7 +15,7 @@
 | Phase 3 | Backend Setup | COMPLETED | Phase 1 |
 | Phase 4 | MongoDB Connection | COMPLETED | Phase 3 |
 | Phase 5 | Authentication | COMPLETED | Phase 2, Phase 3, Phase 4 |
-| Phase 6 | Grocery Item CRUD | Not Started | Phase 4, Phase 5 |
+| Phase 6 | Grocery Item CRUD | IN PROGRESS | Phase 4, Phase 5 |
 | Phase 7 | Inventory Quantity Updates | Not Started | Phase 6 |
 | Phase 8 | Low-stock and Expiry Alerts | Not Started | Phase 6, Phase 7 |
 | Phase 9 | Dashboard and Filters | Not Started | Phase 6, Phase 7, Phase 8 |
@@ -109,12 +109,15 @@
   - Authentication workflow, security decisions, and live Atlas E2E evidence documented in `EXECUTION_LOG.md` and `SYSTEM_ARCHITECTURE.md`.
 
 ### Phase 6 – Grocery Item CRUD
-- **Status:** Not Started
+- **Status:** IN PROGRESS (Task 1 implemented & live Atlas-verified; Task 2 pending)
 - **Dependencies:** Phase 4, Phase 5
 - **Objectives:**
   - Design and implement the Grocery Item schema/model.
-  - Build backend CRUD endpoints scoped to the authenticated user.
-  - Build frontend forms, item list, edit, and delete flows.
+  - Build backend CRUD endpoints scoped to authenticated users (shared catalogue).
+  - Build frontend forms, item list, edit, and delete flows (Task 2).
+- **Task Status:**
+  - Task 1: `GroceryItem` Model & `/api/v1/grocery-items` Backend CRUD API (`COMPLETED`)
+  - Task 2: Frontend Grocery Catalogue Integration (`NOT STARTED`)
 - **Acceptance Criteria:**
   - Authenticated users can create, read, update, and delete their own grocery items.
   - Users cannot access or modify another user's items.

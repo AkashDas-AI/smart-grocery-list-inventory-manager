@@ -50,21 +50,26 @@ The application uses **MongoDB Atlas** with **Mongoose** as its ODM. The databas
 
 ---
 
-### 2. `groceryitems`
-- **Purpose & Responsibilities:** Stores **reusable product catalogue information** (product definitions shared/reusable across inventory, shopping lists, and transactions without mixing user-specific stock levels).
-- **User Ownership:** Product catalogue entity (not user-specific stock). Optionally tracks `createdBy` (`ObjectId` ref `users`) if user-contributed catalogue items are supported, while remaining reusable as a product definition.
-- **Important Fields & Data Types:**
+### 2. `groceryitems` *(Implemented — Phase 6 Task 1: `server/src/models/GroceryItem.js`)*
+- **Purpose & Responsibilities:** Stores **reusable product catalogue information** (product definitions shared across inventory, shopping lists, and transactions without mixing user-specific stock levels).
+- **User Ownership & Authorization:** Shared catalogue entity (no `userId` ownership field or admin role). All `/api/v1/grocery-items` endpoints require authenticated access via `protect` middleware.
+- **Fields & Data Types:**
   - `_id`: `ObjectId` (primary key)
-  - `name`: `String` (required, trimmed)
-  - `category`: `String` (required, e.g., Produce, Dairy, Pantry, Beverages)
-  - `defaultUnit`: `String` (required, e.g., `pcs`, `kg`, `g`, `L`, `ml`, `pack`)
-  - `brand`: `String` (optional, trimmed)
-  - `description`: `String` (optional, trimmed)
-  - `createdAt`: `Date` (auto-managed)
-  - `updatedAt`: `Date` (auto-managed)
-- **Relationships & References:** Referenced by `inventories.productId`, `shoppinglists.items.productId` (or `shoppinglists.productId`), `transactions.productId`, and optionally `notifications.productId`.
-- **Validation Rules:** `name`, `category`, and `defaultUnit` are required non-empty strings.
-- **Indexes:** Text/search index on `name` and index on `category` for fast catalogue lookup and filtering.
+  - `name`: `String` (required, trimmed, `minlength: 2`, `maxlength: 120`)
+  - `genericName`: `String` (optional, trimmed, `maxlength: 100`, default `""`)
+  - `category`: `String` (required enum: `Produce`, `Dairy`, `Pantry`, `Bakery`, `Beverages`, `Frozen`)
+  - `tags`: `[String]` (default `[]`; trimmed, lowercased, and deduplicated; max `20` tags, `40` chars each)
+  - `unit`: `String` (required enum: `pcs`, `kg`, `g`, `L`, `ml`, `loaf`, `bottle`, `pack`)
+  - `averageShelfLifeDays`: `Number` (nullable integer, default `null`, validated `0..3650`)
+  - `barcode`: `String` (nullable, trimmed, empty strings normalized to `null`, `3..64` chars when provided)
+  - `createdAt`: `Date` (auto-managed via `timestamps: true`)
+  - `updatedAt`: `Date` (auto-managed via `timestamps: true`)
+- **Relationships & References:** Will be referenced by `inventories.productId`, `shoppinglists.items.productId`, and `transactions.productId`.
+- **Referential Integrity (Phase 7 Requirement):** Deleting a `GroceryItem` must not silently cascade-delete or orphan `inventories` records; `groceryController.js` checks `mongoose.models.Inventory` once registered and returns `409 Conflict` if referenced.
+- **Indexes:**
+  - Compound index on `{ category: 1, name: 1 }` for category-filtered alphabetical queries.
+  - Text index on `{ name: 'text', genericName: 'text', tags: 'text' }` for catalogue search metadata.
+  - Unique partial index on `{ barcode: 1 }` with `partialFilterExpression: { barcode: { $type: 'string' } }`, enforcing uniqueness for non-null barcodes while allowing multiple items with `barcode: null`.
 
 ---
 

@@ -1005,3 +1005,28 @@
 - **Phase Status:**
   - **Phase 5 – Authentication:** `COMPLETED`
   - **Phase 6 – Grocery Item CRUD:** `Not Started`
+
+---
+
+## 2026-12-09 — Phase 6 Task 1: GroceryItem Model and Backend CRUD API
+
+- **Summary:** Implemented the reusable `GroceryItem` Mongoose model, shared-catalogue authorization, `express-validator` validation middleware, and versioned `/api/v1/grocery-items` CRUD endpoints against MongoDB Atlas.
+- **Files Created & Modified:**
+  - `server/src/models/GroceryItem.js` — `GroceryItem` schema (`name`, `genericName`, `category`, `tags`, `unit`, `averageShelfLifeDays`, `barcode`, `timestamps`), approved categories (`Produce`, `Dairy`, `Pantry`, `Bakery`, `Beverages`, `Frozen`) and units (`pcs`, `kg`, `g`, `L`, `ml`, `loaf`, `bottle`, `pack`), tag/barcode normalizers, and 3 indexes (`{ category: 1, name: 1 }`, text index, and unique partial index on `barcode` where `$type: 'string'`).
+  - `server/src/middleware/groceryValidators.js` — `express-validator` rules for query pagination/search/category, MongoId `:id`, create payload, and `PATCH` partial updates.
+  - `server/src/controllers/groceryController.js` — `listGroceryItems`, `getGroceryItemById`, `createGroceryItem`, `updateGroceryItem` (`returnDocument: 'after'`), `deleteGroceryItem` (with Phase 7 `mongoose.models.Inventory` `409` referential integrity guard), field whitelisting, ReDoS-safe regex search, and `11000` duplicate barcode `409` handling.
+  - `server/src/routes/groceryRoutes.js` — Protected with `router.use(protect)` (shared catalogue policy for authenticated users).
+  - `server/src/routes/v1/index.js` — Mounted `/api/v1/grocery-items`.
+- **Live MongoDB Atlas Verification (All Passed, 0 Warnings):**
+  - Unauthenticated `GET` & `POST` `/api/v1/grocery-items` -> `401/401`.
+  - Valid `POST` with tags `["Fresh", "fruit", "fresh", " "]` and padded barcode -> `201`, normalized tags `fresh,fruit` and trimmed barcode.
+  - Multiple items with `barcode: ""` / omitted -> both `201` (`NULL_BC:True/True`).
+  - Duplicate non-null barcode -> `409`; missing required fields -> `400`; invalid category -> `400`; invalid unit -> `400`; negative shelf life (`-5`) -> `400`.
+  - Paginated & filtered `GET ?page=1&limit=2&search=P6T1&category=Produce` -> `200` (`2/3` items).
+  - `GET /:id` valid (`200`), invalid ObjectId (`400`), nonexistent (`404`).
+  - `PATCH /:id` valid (`200`, `averageShelfLifeDays: 21`), nonexistent (`404`).
+  - `DELETE /:id` valid (`200`), nonexistent (`404`).
+  - Regression: `/api/health` (`200`), `/api/ready` (`200`), `/api/v1/auth/me` (`200`).
+  - Temporary test items (`CLEANUP_ITEMS:2`) and user (`CLEANUP_USERS:1`) cleaned up from Atlas.
+- **Next Recommended Implementation Step:**
+  - Begin Phase 6 Task 2 (Frontend Grocery Catalogue Integration) when authorized.
