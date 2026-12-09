@@ -981,3 +981,27 @@
   - Zero source code defects were found; no application code changes were required.
 - **Next Recommended Implementation Step:**
   - Perform Phase 5 Task 4 (Final Audit and Formal Closure) when authorized.
+
+---
+
+## 2026-12-09 — Phase 5 Task 4: Final Authentication Audit and Formal Phase Closure
+
+- **Summary:** Completed the final comprehensive backend, frontend, security, and regression audit for **Phase 5 – Authentication** and formally closed Phase 5 on `main`.
+- **Tasks Formally Closed:**
+  - **Task 1 (`61d7218`, `91b4826`):** `User` Mongoose schema (`name`, normalized unique `email`, `select: false` `password`, `bcryptjs` 12-round `pre('save')` hashing, `comparePassword`, `toJSON`/`toObject` password stripping), JWT config (`validateAuthConfig`, `signAccessToken`, `verifyAccessToken`), and `protect` middleware (`Bearer` parsing, `401` on missing/expired/invalid/deleted user, `req.user` safe attachment).
+  - **Task 2 (`687d088`, `9c9c617`):** Versioned auth endpoints (`POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`), `express-validator` rules (`registerValidator`, `loginValidator`, `validateRequest`), `409` duplicate email handling (including MongoDB `11000`), and generic `401` invalid-credential responses.
+  - **Task 3 (`e6cffff`, `b89102f`, `3609891`):** Redux `authSlice` (`registerThunk`, `loginThunk`, `restoreSessionThunk`, `logout`, `clearAuthError`), `sessionStorage` token persistence (`smart_grocery_auth_token`), `apiClient` Bearer request interceptor and `401` unauthorized handler (registered via `setUnauthorizedHandler` in `main.jsx` to avoid circular imports), `LoginPage`, `RegisterPage`, `ProtectedRoute` (with intended destination preservation), `GuestOnlyRoute`, `TopHeader` logout, and live Atlas-backed Chrome E2E verification (7/7 scenarios passed).
+  - **Task 4:** Final audit, build/API verification, and formal Phase 5 closure.
+- **Security & Rate-Limiting Review:**
+  - Confirmed no passwords, JWT secrets, database credentials, or `.env` files are exposed or committed (`git check-ignore -v .env` -> `.gitignore:15:.env`).
+  - Confirmed Helmet, origin-restricted CORS (`CLIENT_URL`), and `10kb` JSON body limits remain active in `server/src/app.js`.
+  - **Rate-Limiting Decision:** Dedicated auth rate limiting (e.g., `express-rate-limit` or reverse-proxy throttling on `/api/v1/auth/login` and `/api/v1/auth/register`) is not part of the approved `TECHNOLOGY_STACK.md` dependencies and was not added in Phase 5; brute-force rate limiting is recorded as a recommended production hardening step at deployment (Phase 12 / Render edge).
+  - **Session Storage Trade-off:** `sessionStorage` limits JWT persistence to the active browser tab (avoiding `localStorage` cross-tab persistence) while still requiring strict XSS hygiene.
+- **Task 4 Verification Results:**
+  - `server/src/app.js` independent import check: **PASSED** (`APP_IMPORT_OK function`).
+  - Root production build (`npm run build`): **PASSED** (`vite v6.4.6`, `2155` modules transformed, `0` large-chunk warnings, `8.41s`).
+  - Live Atlas-backed server & auth API verification (`node server/src/server.js`): **PASSED** (`MongoDB connected: ac-r7nu9yw-shard-00-00.uccwkny.mongodb.net/smart_grocery_manager`, `HEALTH:200`, `READY:200`, `ME_UNAUTH:401`, `REG_OK:True`, `HAS_PW:False`, `DUP:409`, `BAD_LOGIN:401`, `LOGIN_OK:True`, `ME_OK:True`, `ME_BAD:401`, cleanup `CLEANUP_DELETED:1 REMAINING:0`).
+  - Live Atlas Chrome E2E evidence (7/7 scenarios): previously verified and recorded in commit `36098916f7accb41136636a7ce068f7a402c5ea3`.
+- **Phase Status:**
+  - **Phase 5 – Authentication:** `COMPLETED`
+  - **Phase 6 – Grocery Item CRUD:** `Not Started`

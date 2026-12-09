@@ -2,7 +2,7 @@
 
 > **Project:** Smart Grocery List & Inventory Manager
 > **Author:** Akash Das
-> **Last Updated:** 2026-12-08
+> **Last Updated:** 2026-12-09
 
 ---
 
@@ -14,7 +14,7 @@
 | Phase 2 | Frontend Creation | COMPLETED | Phase 1 |
 | Phase 3 | Backend Setup | COMPLETED | Phase 1 |
 | Phase 4 | MongoDB Connection | COMPLETED | Phase 3 |
-| Phase 5 | Authentication | IN PROGRESS | Phase 2, Phase 3, Phase 4 |
+| Phase 5 | Authentication | COMPLETED | Phase 2, Phase 3, Phase 4 |
 | Phase 6 | Grocery Item CRUD | Not Started | Phase 4, Phase 5 |
 | Phase 7 | Inventory Quantity Updates | Not Started | Phase 6 |
 | Phase 8 | Low-stock and Expiry Alerts | Not Started | Phase 6, Phase 7 |
@@ -93,15 +93,20 @@
   - `SYSTEM_ARCHITECTURE.md`, `TECHNOLOGY_STACK.md`, `FOLDER_STRUCTURE.md`, and `EXECUTION_LOG.md` synchronized.
 
 ### Phase 5 – Authentication
-- **Status:** IN PROGRESS (Tasks 1–3 implemented and live Atlas E2E verified; awaiting formal Phase 5 closure)
+- **Status:** COMPLETED (Tasks 1–4 implemented, live Atlas-verified, and formally closed on 2026-12-09)
 - **Dependencies:** Phase 2, Phase 3, Phase 4
 - **Objectives:**
   - Implement user registration, login, password hashing, token issuance, and auth middleware.
   - Implement frontend auth pages, protected routes, and session state.
+- **Completed Tasks (Tasks 1–4):**
+  - Task 1: `User` Model, JWT Configuration & `protect` Auth Middleware (`COMPLETED`)
+  - Task 2: `/api/v1/auth/*` Endpoints (`register`, `login`, `me`) & `express-validator` Rules (`COMPLETED`)
+  - Task 3: Frontend Redux Auth Slice, `sessionStorage` Persistence, Axios Interceptors, `LoginPage`, `RegisterPage`, `ProtectedRoute`, `GuestOnlyRoute` & Live Atlas E2E Verification (`COMPLETED`)
+  - Task 4: Final Authentication Audit & Formal Phase Closure (`COMPLETED`)
 - **Acceptance Criteria:**
   - Users can register, log in, and access protected endpoints.
   - Unauthorized requests are rejected with `401`.
-  - `AUTHENTICATION_WORKFLOW.md` and `SECURITY_DOCUMENTATION.md` created and verified.
+  - Authentication workflow, security decisions, and live Atlas E2E evidence documented in `EXECUTION_LOG.md` and `SYSTEM_ARCHITECTURE.md`.
 
 ### Phase 6 – Grocery Item CRUD
 - **Status:** Not Started
