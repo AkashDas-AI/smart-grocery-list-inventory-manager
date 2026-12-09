@@ -1327,3 +1327,23 @@
   - `3e9fb26ce79c3e4cacd50aa2749fc9136e365d08` — `feat(dashboard): implement user-scoped dashboard summary API and aggregation`
 - **Next Recommended Implementation Step:**
   - Review Phase 9 Task 2 deliverables and authorize Phase 9 Task 3 (Frontend Dashboard & Filter Integration) when ready.
+
+---
+
+## 2026-12-09 — Phase 9 Task 3: Frontend Dashboard and Inventory Filters
+
+- **Summary:** Connected the Dashboard UI (`/dashboard`) to `GET /api/v1/dashboard/summary` and integrated full URL-synchronized search, filters, smart presets, multi-tag matching, sorting, active filter chips, and global summary counts on the Inventory page (`/inventory`).
+- **Files Created & Modified:**
+  - `client/src/services/dashboardService.js`, `client/src/store/slices/dashboardSlice.js`, `client/src/store/store.js` — Live dashboard summary service & Redux slice (`activeFetchRequestId` race guard, `AbortSignal`, `logout` reset).
+  - `client/src/pages/DashboardPage.jsx` & `client/src/features/dashboard/components/{CategoryOverviewChart,ExpiringSoonCard,LowStockCard,RecentActivityCard}.jsx` — Removed demo badges/data; wired live summary cards, category bar chart, expiring/expired list, low-stock list, recent transactions, loading/error+retry, and empty states.
+  - `client/src/features/inventory/constants.js`, `client/src/features/inventory/utils/filterParams.js`, `client/src/services/inventoryService.js`, `client/src/store/slices/inventorySlice.js` — Added URL search-param parsing/building/chips, `fetchInventoryItems` filter/preset/sort forwarding, and global `summary` state.
+  - `client/src/features/inventory/components/InventoryFilterBar.jsx`, `index.js`, `client/src/pages/InventoryPage.jsx` — Integrated `useSearchParams` as single source of truth for `search` (`300ms` debounce, whitespace-only ignored), `location`, `category`, `tags` (`$all`), `alert`, `preset` (`cookTonight`, `quickRestock`, `highValuePerishables`), `sort`, `page`, removable active filter chips, `Clear All`, and global summary cards.
+  - `client/tests/dashboardIntegration.test.mjs` & `client/tests/inventoryFilters.test.mjs` — Controlled automated tests (`node:test` + mocked `apiClient` adapter).
+- **Automated Test & Build Results:**
+  - `node --test client/tests/dashboardIntegration.test.mjs client/tests/inventoryFilters.test.mjs client/tests/inventoryIntegration.test.mjs client/tests/groceryIntegration.test.mjs client/tests/alertsIntegration.test.mjs`: **PASSED** (`17/17` tests passed: dashboard service/slice/race-guard/logout, URL filter parsing/building/chips, whitespace search omission, preset/sort forwarding, plus all inventory, grocery, and alert regression tests).
+  - `npm run build`: **PASSED** (`vite v6.4.6`, `✓ 2166 modules transformed`, `0` large-chunk warnings, `✓ built in 22.58s`).
+  - **Limitation:** React Testing Library / Vitest is not yet installed in `client/package.json` (scheduled for Phase 11); controlled tests used `node:test`. Live Chrome & Atlas verification remain for the project owner.
+- **Implementation Commit:**
+  - `e2f2d6dfb27fd84487611311382bbe2bb365fa31` — `feat(dashboard): integrate live dashboard summary and URL-synced inventory filters`
+- **Next Recommended Implementation Step:**
+  - Review Phase 9 Task 3 deliverables and perform owner verification before formal Phase 9 closure.

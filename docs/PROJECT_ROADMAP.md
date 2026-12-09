@@ -154,7 +154,7 @@
   - Edge cases (missing expiry date, zero `minimumStock`, UTC date boundaries, read/dismiss lifecycle, and inventory deletion cleanup) are handled and owner-verified.
 
 ### Phase 9 – Dashboard and Filters
-- **Status:** IN PROGRESS (Tasks 1–2 implemented & controlled-tested; Task 3 pending)
+- **Status:** IN PROGRESS (Tasks 1–3 implemented & automated-tested; awaiting owner verification & formal Phase 9 closure)
 - **Dependencies:** Phase 6, Phase 7, Phase 8
 - **Objectives:**
   - Implement unified backend inventory search, filtering, smart presets, sorting, and aggregation summary counts (Task 1).
@@ -162,7 +162,7 @@
 - **Task Status:**
   - Task 1: Backend Inventory Filtering & Query Engine (`COMPLETED`)
   - Task 2: Dashboard Analytics Backend API (`COMPLETED`)
-  - Task 3: Frontend Dashboard & Filter Integration (`NOT STARTED`)
+  - Task 3: Frontend Dashboard & Filter Integration (`COMPLETED`)
 - **Acceptance Criteria:**
   - Dashboard metrics match actual user inventory data.
   - Search and filters work smoothly together without stale state.

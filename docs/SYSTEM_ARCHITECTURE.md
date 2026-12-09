@@ -175,6 +175,9 @@ flowchart TD
   - `data.expiringItems`: top 5 expired/expiring-soon items (`{ id, name, category, quantity, unit, storageLocation, expiryDate, status }`)
   - `data.lowStockItems`: top 5 low-stock items (`{ id, name, category, quantity, minimumStock, unit, storageLocation }`)
   - `data.recentActivity`: top 5 recent inventory transactions (`{ id, inventoryId, type, productName, unit, quantityChange, previousQuantity, newQuantity, note, createdAt }`)
+- **Frontend Dashboard & Inventory Filter Integration (Phase 9 – Task 3):**
+  - **Dashboard (`client/src/services/dashboardService.js`, `store/slices/dashboardSlice.js`, `pages/DashboardPage.jsx`):** Fetches `GET /api/v1/dashboard/summary` with `AbortSignal` and `activeFetchRequestId` race guard, resets state on `logout`, and renders live `SummaryCards`, `CategoryOverviewChart`, `ExpiringSoonCard`, `LowStockCard`, and `RecentActivityCard` with `LoadingState`, `ErrorState` (with retry), and empty-inventory states.
+  - **Inventory Filters & URL State (`client/src/features/inventory/utils/filterParams.js`, `components/InventoryFilterBar.jsx`, `pages/InventoryPage.jsx`):** Uses React Router `useSearchParams` as the single source of truth for `search` (`300ms` debounced, whitespace-only ignored), `location`, `category`, `tags` (comma-joined `$all` matching), `alert`, `preset` (`cookTonight`, `quickRestock`, `highValuePerishables`), `sort` (`expiryDate`, `purchasePrice`, `quantity`), `page`, and `limit`, supporting browser back/forward sync, removable active filter chips, `Clear All`, and global per-user `summary` counts.
 
 ---
 
