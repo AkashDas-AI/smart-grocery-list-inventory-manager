@@ -162,6 +162,22 @@ flowchart TD
 
 ---
 
-## 8. Architecture Evolution Policy
+## 8. Implemented Dashboard Analytics API (Phase 9 – Task 2)
+
+- **Endpoint (`GET /api/v1/dashboard/summary`):** Protected by `protect` JWT middleware (`server/src/routes/dashboardRoutes.js`, `controllers/dashboardController.js`, `services/dashboardService.js`). Scopes all queries exclusively to `req.user.id`.
+- **Aggregation & Data Sources:**
+  - Executes `Inventory.aggregate(pipeline)` (`$match { userId }` -> `$lookup groceryitems` -> `$unwind` -> `$facet`) in parallel with `Transaction.find({ userId }).populate('productId', 'name unit').sort({ createdAt: -1 }).limit(5)`.
+  - Reuses `getUtcDateBoundaries()` from `inventoryQueryService.js` (`expired`: `expiryDate < todayUtcStart`; `expiringSoon`: `todayUtcStart <= expiryDate < todayUtcStart + 4 days`; `lowStock`: `quantity <= minimumStock`; `expiryDate: null` excluded from expiry classifications).
+- **Response Contract (`200 OK`):**
+  - `data.summary`: `{ totalItems, lowStockCount, expiringSoonCount, expiredCount }`
+  - `data.categoryDistribution`: `[{ category, items }]`
+  - `data.storageDistribution`: `[{ location, items }]`
+  - `data.expiringItems`: top 5 expired/expiring-soon items (`{ id, name, category, quantity, unit, storageLocation, expiryDate, status }`)
+  - `data.lowStockItems`: top 5 low-stock items (`{ id, name, category, quantity, minimumStock, unit, storageLocation }`)
+  - `data.recentActivity`: top 5 recent inventory transactions (`{ id, inventoryId, type, productName, unit, quantityChange, previousQuantity, newQuantity, note, createdAt }`)
+
+---
+
+## 9. Architecture Evolution Policy
 
 This document describes the approved architecture alongside implemented Phase 1–2 foundations. Once Phases 3–9 are implemented, concrete backend folder paths, middleware names, route prefixes, and actual sequence flows will be documented here and in dedicated `FRONTEND_ARCHITECTURE.md`, `BACKEND_ARCHITECTURE.md`, `API_DOCUMENTATION.md`, and `AUTHENTICATION_WORKFLOW.md` files.

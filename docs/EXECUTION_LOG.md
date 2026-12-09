@@ -1309,3 +1309,21 @@
   - `01546ab39ad58d9a535f13a84e3cae082c6aa2c4` — `feat(inventory): implement filtering, presets, sorting, and aggregation query engine`
 - **Next Recommended Implementation Step:**
   - Review Phase 9 Task 1 deliverables and authorize Phase 9 Task 2 when ready.
+
+---
+
+## 2026-12-09 — Phase 9 Task 2: Dashboard Data Integration
+
+- **Summary:** Implemented the authenticated, user-scoped `GET /api/v1/dashboard/summary` analytics endpoint backed by MongoDB `$lookup`/`$facet` aggregation and recent `Transaction` activity queries, aligned with the five existing dashboard widgets.
+- **Files Created & Modified:**
+  - `server/src/services/dashboardService.js` — `buildDashboardInventoryPipeline` and `getUserDashboardSummary` reusing `getUtcDateBoundaries()` from `inventoryQueryService.js` (`summary`, `categoryDistribution`, `storageDistribution`, `expiringItems`, `lowStockItems`, and `recentActivity`).
+  - `server/src/controllers/dashboardController.js`, `server/src/routes/dashboardRoutes.js`, `server/src/routes/v1/index.js` — Protected `/api/v1/dashboard/summary` route scoped strictly to `req.user.id`.
+  - `server/tests/dashboardApi.test.mjs` — Controlled automated unit & API tests.
+- **Controlled Automated Test Results:**
+  - `node --test server/tests/dashboardApi.test.mjs server/tests/inventoryQueryEngine.test.mjs server/tests/inventoryFoundation.test.mjs server/tests/inventoryTransactions.test.mjs server/tests/alertService.test.mjs server/tests/alertApi.test.mjs`: **PASSED** (`14/14` backend tests passed).
+  - `node --test client/tests/alertsIntegration.test.mjs client/tests/inventoryIntegration.test.mjs client/tests/groceryIntegration.test.mjs`: **PASSED** (`12/12` frontend regression tests passed).
+  - **Limitation:** Live MongoDB Atlas execution remains for manual owner verification; frontend dashboard & filter integration is deferred to Phase 9 Task 3.
+- **Implementation Commit:**
+  - `3e9fb26ce79c3e4cacd50aa2749fc9136e365d08` — `feat(dashboard): implement user-scoped dashboard summary API and aggregation`
+- **Next Recommended Implementation Step:**
+  - Review Phase 9 Task 2 deliverables and authorize Phase 9 Task 3 (Frontend Dashboard & Filter Integration) when ready.
