@@ -1511,3 +1511,16 @@
   - **Phases 1–11:** `COMPLETED`
   - **Pre-Phase 12 Preparation:** `COMPLETED`
   - **Phase 12 – GitHub Upload and Documentation:** `Not Started` (no remote configured, no push performed)
+
+---
+
+## 2026-12-10 — Phase 12 Task 1 & Task 2: Security Audit and Professional GitHub README
+
+- **Task 1 — Repository Security and GitHub Readiness Audit (`85a02cde043a5bb5627f2d8e21810aacffc9d87d`):**
+  - Audited tracked files, `.env.example`, `LICENSE`, and full Git history for exposed credentials; confirmed zero secrets in tracked files or commit history.
+  - Hardened `.gitignore` (`chore(git): ignore all .env.* variants except .env.example`) to exclude all `.env.*` files while keeping `.env.example` tracked and `docs/INTERVIEW_PREPARATION_GUIDE.md` ignored.
+- **Task 2 — Professional GitHub README and Documentation:**
+  - Replaced root `README.md` with a complete, professional presentation covering badges (verified against `package.json`), overview, domain separation, key features, all 11 screenshots in `images/`, technology stack, architecture, database overview, folder structure, setup, env config, `npm test` / `npm run build` commands, API overview, security, limitations, future improvements, MIT `LICENSE` link, and author (`Akash Das`).
+  - Verified all relative links and image paths in `README.md`, zero emojis, and zero em dashes.
+- **Phase Status:**
+  - **Phase 12 – GitHub Upload and Documentation:** `IN PROGRESS` (Tasks 1–2 completed; Task 3 GitHub Actions & publication pending; no remote added or push performed)
