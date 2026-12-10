@@ -13,11 +13,7 @@ coverage/
 
 # Environment variables & secrets (keep .env.example tracked)
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.env.*.local
+.env.*
 !.env.example
 
 # Logs and debug files
