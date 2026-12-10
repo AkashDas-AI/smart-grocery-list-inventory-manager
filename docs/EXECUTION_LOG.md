@@ -1524,3 +1524,19 @@
   - Verified all relative links and image paths in `README.md`, zero emojis, and zero em dashes.
 - **Phase Status:**
   - **Phase 12 – GitHub Upload and Documentation:** `IN PROGRESS` (Tasks 1–2 completed; Task 3 GitHub Actions & publication pending; no remote added or push performed)
+
+---
+
+## 2026-12-10 — Phase 12 Task 3: GitHub Actions CI and Final Publication Validation
+
+- **CI Workflow Implemented (`.github/workflows/ci.yml`):**
+  - Triggers on `push` and `pull_request` to `main` with `permissions: contents: read`.
+  - Uses `actions/checkout@v4` and `actions/setup-node@v4` (Node.js `22`, caching all three `package-lock.json` files).
+  - Runs `npm ci` across root, `client/`, and `server/`, followed by `npm test` and `npm run build` with zero Atlas or secret requirements.
+- **Documentation Updated:**
+  - Documented CI workflow in `README.md`, `docs/TESTING_DOCUMENTATION.md`, and `docs/PROJECT_ROADMAP.md` (keeping Phase 12 `IN PROGRESS`).
+- **Automated Verification Evidence:**
+  - `npm test`: `46/46` passed (`19/19` backend + `27/27` frontend).
+  - `npm run build`: production build passed.
+- **Phase Status:**
+  - **Phase 12 – GitHub Upload and Documentation:** `IN PROGRESS` (Tasks 1–3 completed; ready for Task 4 GitHub publication & formal closure)

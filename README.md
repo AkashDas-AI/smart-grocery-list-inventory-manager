@@ -248,6 +248,10 @@ The project uses Node.js's built-in `node:test` runner with in-memory Mongoose/s
   npm --prefix client test
   ```
 
+### Continuous Integration (GitHub Actions)
+
+An automated CI workflow is configured in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) to run on pushes and pull requests targeting `main` using Node.js 22 (`npm ci`, `npm test`, and `npm run build`). Workflow run results can be inspected under the **Actions** tab of the GitHub repository once published.
+
 For full coverage details and limitations, see [docs/TESTING_DOCUMENTATION.md](docs/TESTING_DOCUMENTATION.md).
 
 ---

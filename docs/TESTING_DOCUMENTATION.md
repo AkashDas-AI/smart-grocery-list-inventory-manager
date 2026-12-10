@@ -72,3 +72,13 @@ The project uses Node.js's built-in test runner (`node:test`) and strict asserti
 - `npm --prefix client test`: **27/27 passed** (`0` failed, `0` skipped, `815.02ms`)
 - `npm test` (root): **46/46 passed** (`0` failed, `0` skipped)
 - `npm run build`: **Passed** (`vite build`, `7.00s`)
+
+---
+
+## 7. Continuous Integration (`.github/workflows/ci.yml`)
+
+- **Triggers:** `push` and `pull_request` targeting `main`.
+- **Permissions:** Least-privilege `contents: read`.
+- **Environment:** `ubuntu-latest` with Node.js `22` and npm caching across root, `client/`, and `server/` `package-lock.json` files.
+- **Job (`test-and-build`):** Installs dependencies via `npm ci` (root, `client`, `server`), executes `npm test` (requiring no MongoDB Atlas credentials or external services), and verifies `npm run build`.
+- **Inspecting Results:** Once pushed to GitHub, open the repository **Actions** tab and select the **CI** workflow to view step logs and status.
