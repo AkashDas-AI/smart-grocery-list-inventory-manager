@@ -21,6 +21,30 @@ A full-stack MERN application for household pantry inventory tracking, reusable 
 
 ---
 
+## Table of Contents
+
+- [1. Project Overview](#1-project-overview)
+- [2. Key Features](#2-key-features)
+- [3. Application Screenshots](#3-application-screenshots)
+- [4. Technology Stack](#4-technology-stack)
+- [5. System Architecture](#5-system-architecture)
+- [6. Database Design Overview](#6-database-design-overview)
+- [7. Project Structure](#7-project-structure)
+- [8. Prerequisites](#8-prerequisites)
+- [9. Installation and Setup](#9-installation-and-setup)
+- [10. Environment Configuration](#10-environment-configuration)
+- [11. Running the Application](#11-running-the-application)
+- [12. Automated Testing](#12-automated-testing)
+- [13. API Overview](#13-api-overview)
+- [14. Security Considerations](#14-security-considerations)
+- [15. Current Limitations](#15-current-limitations)
+- [16. Future Improvements](#16-future-improvements)
+- [17. Documentation Index](#17-documentation-index)
+- [18. License](#18-license)
+- [19. Author](#19-author)
+
+---
+
 ## 1. Project Overview
 
 **Smart Grocery List & Inventory Manager** helps individuals and households track pantry stock levels, monitor item expiration dates, and audit every quantity change in one workspace.
