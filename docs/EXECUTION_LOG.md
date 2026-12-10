@@ -1540,3 +1540,18 @@
   - `npm run build`: production build passed.
 - **Phase Status:**
   - **Phase 12 – GitHub Upload and Documentation:** `IN PROGRESS` (Tasks 1–3 completed; ready for Task 4 GitHub publication & formal closure)
+
+---
+
+## 2026-12-10 — Phase 12 Task 4 & Formal Closure: GitHub Publication & CI Verification
+
+- **GitHub Repository Published:**
+  - **URL:** `https://github.com/AkashDas-AI/smart-grocery-list-inventory-manager` (`Public`, default branch `main`, 20 topics configured).
+  - **Verification:** Confirmed `README.md`, all 11 screenshots (`images/01`–`11`), MIT `LICENSE`, `docs/`, `client/`, `server/`, `.env.example`, and `.github/workflows/ci.yml` render properly on GitHub, while `.env`, `node_modules`, and `docs/INTERVIEW_PREPARATION_GUIDE.md` remain absent.
+- **GitHub Actions CI Verified:**
+  - **Run URL:** `https://github.com/AkashDas-AI/smart-grocery-list-inventory-manager/actions/runs/48548658347`
+  - **Conclusion:** `Test and Build` completed successfully in `24s` (`npm ci`, `npm test`, `npm run build` all passed).
+- **Final Polish:**
+  - Added the verified GitHub Actions CI status badge to `README.md`.
+- **Phase Status:**
+  - **Phases 1–12:** `COMPLETED` (Project lifecycle complete)

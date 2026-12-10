@@ -16,6 +16,7 @@ A full-stack MERN application for household pantry inventory tracking, reusable 
 ![Recharts](https://img.shields.io/badge/Recharts-2.15-047857)
 ![JWT](https://img.shields.io/badge/Auth-JWT-0f172a?logo=jsonwebtokens&logoColor=white)
 ![Node Test Runner](https://img.shields.io/badge/Tests-node%3Atest-339933?logo=nodedotjs&logoColor=white)
+[![CI](https://github.com/AkashDas-AI/smart-grocery-list-inventory-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/AkashDas-AI/smart-grocery-list-inventory-manager/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-047857.svg)
 
 ---
