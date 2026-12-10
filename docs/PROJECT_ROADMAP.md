@@ -211,3 +211,12 @@
 - **Acceptance Criteria:**
   - All `docs/` files match the final implementation.
   - Repository is cleanly published to GitHub with no secrets committed.
+
+---
+
+## Post-Phase 12 Repository Enhancements (Outside the 12-Phase Roadmap)
+
+> [!NOTE]
+> All 12 official project phases (Phases 1–12) are **COMPLETED** and formally closed. Any enhancements made after Phase 12 closure are recorded separately here and do not reopen or extend Phase 12.
+
+- **2026-12-10 — README Table of Contents (`9a816f84ecc70d3d42fda88897541fbbca02874c`):** Added a clickable `## Table of Contents` below the technology badges in `README.md` with 19/19 validated section anchors and 11/11 verified screenshot links.

@@ -1555,3 +1555,14 @@
   - Added the verified GitHub Actions CI status badge to `README.md`.
 - **Phase Status:**
   - **Phases 1–12:** `COMPLETED` (Project lifecycle complete)
+
+---
+
+## 2026-12-10 — Post-Phase 12 Repository Enhancement: Clickable README Table of Contents
+
+- **Scope:** Additional GitHub repository enhancement performed **after** formal Phase 12 closure (does not reopen or extend Phase 12).
+- **Changes (`9a816f84ecc70d3d42fda88897541fbbca02874c`, `docs(readme): add clickable table of contents`):**
+  - Added `## Table of Contents` to `README.md` immediately below the technology badges and above `## 1. Project Overview`.
+  - Validated `19/19` section anchor links and `11/11` screenshot links; pushed cleanly to `origin/main`.
+- **Official Project Status:**
+  - **Phases 1–12:** `COMPLETED` (closed; future repository enhancements are outside the original 12-phase roadmap)
